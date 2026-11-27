@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Brimborium.Akloisbissle/Brimborium.Akloisbissle.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Brimborium.Akloisbissle.Test/Brimborium.Akloisbissle.Test.csproj" />
+  </Folder>
+</Solution>
