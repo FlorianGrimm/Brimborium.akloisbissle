@@ -1,18 +1,18 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿namespace Brimborium.Akloisbissle.Blocks;
 
 public class AKBTranslate<TIn, TOut>
     : AKBBaseResultSink<TOut>
     , IAKBResultSink<TOut>
     , IAKBResultSinkNext<TOut>
     , IAKBParameterSource<TIn> {
-    private readonly Func<TIn, IAKBResultSinkNext<TOut>, IAKBExecutionContext, CancellationToken, Task> _TranslateValue;
-    private readonly Func<Exception, IAKBResultSinkNext<TOut>, IAKBExecutionContext, CancellationToken, Task>? _TranslateError;
-    private readonly Func<bool, IAKBResultSinkNext<TOut>, IAKBExecutionContext, CancellationToken, Task>? _TranslateDone;
+    private readonly Func<TIn, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task> _TranslateValue;
+    private readonly Func<Exception, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? _TranslateError;
+    private readonly Func<bool, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? _TranslateDone;
 
     public AKBTranslate(
-        Func<TIn, IAKBResultSinkNext<TOut>, IAKBExecutionContext, CancellationToken, Task> translateValue,
-        Func<Exception, IAKBResultSinkNext<TOut>, IAKBExecutionContext, CancellationToken, Task>? translateError,
-        Func<bool, IAKBResultSinkNext<TOut>, IAKBExecutionContext, CancellationToken, Task>? translateDone,
+        Func<TIn, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task> translateValue,
+        Func<Exception, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateError,
+        Func<bool, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateDone,
         string name
         ) : base(name) {
         this._TranslateValue = translateValue;
@@ -36,7 +36,7 @@ public class AKBTranslate<TIn, TOut>
 
     bool IAKBParameterSource<TIn>.GetParameterSourceIsConnected() => AKBConnection<TIn>.GetIsConnected(ref this._Connection);
 
-    async Task IAKBParameterSourceProcess<TIn>.ProcessValue(TIn value, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    async Task IAKBParameterSourceProcess<TIn>.ProcessValue(TIn value, AKBExecutionContext executionContext, CancellationToken cancellation) {
         try {
             await executionContext.LogProcessValue(value, this).ConfigureAwait(false);
             await this._TranslateValue(value, this, executionContext, cancellation);
@@ -45,7 +45,7 @@ public class AKBTranslate<TIn, TOut>
         }
     }
 
-    async Task IAKBParameterSourceProcess<TIn>.ProcessError(Exception error, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    async Task IAKBParameterSourceProcess<TIn>.ProcessError(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._TranslateError != null) {
             await executionContext.LogProcessError(error, this).ConfigureAwait(false);
             await this._TranslateError(error, this, executionContext, cancellation);
@@ -54,7 +54,7 @@ public class AKBTranslate<TIn, TOut>
         }
     }
 
-    async Task IAKBParameterSourceProcess<TIn>.ProcessDone(bool force, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    async Task IAKBParameterSourceProcess<TIn>.ProcessDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._TranslateDone is { } translateDone) {
             try {
                 await executionContext.LogProcessDone(force, this).ConfigureAwait(false);
@@ -69,15 +69,15 @@ public class AKBTranslate<TIn, TOut>
 
 
     /// <inheritdoc/>
-    public Task NextValue(TOut value, IAKBExecutionContext executionContext, CancellationToken cancellation)
+    public Task NextValue(TOut value, AKBExecutionContext executionContext, CancellationToken cancellation)
         => base.WriteValue(value, executionContext, cancellation);
 
     /// <Writes an error to the execution context.The exception to write.The execution context for the error.A token that cancels the operation.A task that represents the asynchronous write operation.
-    public Task NextError(Exception error, IAKBExecutionContext executionContext, CancellationToken cancellation)
+    public Task NextError(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation)
         => base.WriteError(error, executionContext, cancellation);
 
     /// <inheritdoc/>
-    public Task NextDone(bool force, IAKBExecutionContext executionContext, CancellationToken cancellation)
+    public Task NextDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation)
         => base.WriteDone(force, executionContext, cancellation);
 
 }

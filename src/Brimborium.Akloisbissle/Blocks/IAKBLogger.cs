@@ -1,4 +1,4 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿namespace Brimborium.Akloisbissle.Blocks;
 
 public interface IAKBLogger {
     /// <summary>

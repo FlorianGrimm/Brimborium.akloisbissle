@@ -1,4 +1,4 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿namespace Brimborium.Akloisbissle.Services;
 
 public sealed class AKBLoggerValueConverter {
     private static AKBLoggerValueConverter? _Instance;

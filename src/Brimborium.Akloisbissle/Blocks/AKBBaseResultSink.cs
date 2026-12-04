@@ -1,4 +1,4 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿namespace Brimborium.Akloisbissle.Blocks;
 
 /// <summary>
 /// Implements a base class for result sinks that can process values, errors, and completion signals, and manage connections to next parameter sources.
@@ -53,7 +53,7 @@ public class AKBBaseResultSink<T> : IAKBConnectionPoint {
         item.NextParameterSource.OnDisconnected(item);
     }
 
-    protected async Task WriteValue(T value, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    protected async Task WriteValue(T value, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this.IsDone) {
             throw new AKBAlreadyDoneException();
         } else {
@@ -66,7 +66,7 @@ public class AKBBaseResultSink<T> : IAKBConnectionPoint {
         }
     }
 
-    protected async Task WriteError(Exception error, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    protected async Task WriteError(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
         await executionContext.LogProcessError(error, this).ConfigureAwait(false);
 
         var listNext = this.ListNext;
@@ -75,7 +75,7 @@ public class AKBBaseResultSink<T> : IAKBConnectionPoint {
         }
     }
 
-    protected async Task WriteDone(bool force, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    protected async Task WriteDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this.IsDone) {
             // already done
         } else {

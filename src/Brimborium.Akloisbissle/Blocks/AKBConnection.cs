@@ -1,4 +1,4 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿namespace Brimborium.Akloisbissle.Blocks;
 
 /// <summary>
 /// Connects a result sink to the next parameter source and tracks the connection's lifecycle and position in a
@@ -63,7 +63,7 @@ public sealed class AKBConnection<T>(
 
     public bool GetIsDone() => this._IsDone;
 
-    public async Task ProcessValue(T value, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    public async Task ProcessValue(T value, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._IsDone) {
             throw new AKBAlreadyDoneException();
         } else if (this._IsDisconnected) {
@@ -73,11 +73,11 @@ public sealed class AKBConnection<T>(
         }
     }
 
-    public async Task ProcessError(Exception error, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    public async Task ProcessError(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
         await this._NextParameterSource.ProcessError(error, executionContext, cancellation);
     }
 
-    public async Task ProcessDone(bool force, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    public async Task ProcessDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._IsDone) {
             // already done
         } else {

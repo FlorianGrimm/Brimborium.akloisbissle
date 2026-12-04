@@ -1,4 +1,4 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿namespace Brimborium.Akloisbissle.Blocks;
 
 public interface IAKBParameterSourceProcess<T> : IAKBConnectionPoint {
     /// <summary>
@@ -8,7 +8,7 @@ public interface IAKBParameterSourceProcess<T> : IAKBConnectionPoint {
     /// <param name="executionContext"></param>
     /// <param name="cancellation">stop or throw an exception</param>
     /// <returns>Task finished when is handled or buffered.</returns>
-    Task ProcessValue(T value, IAKBExecutionContext executionContext, CancellationToken cancellation);
+    Task ProcessValue(T value, AKBExecutionContext executionContext, CancellationToken cancellation);
 
     /// <summary>
     /// An error occurred - propagate.
@@ -17,16 +17,16 @@ public interface IAKBParameterSourceProcess<T> : IAKBConnectionPoint {
     /// <param name="executionContext">The execution context is same for one request.</param>
     /// <param name="cancellation">stop or throw an exception</param>
     /// <returns>Task finished when is handled or buffered.</returns>
-    Task ProcessError(Exception error, IAKBExecutionContext executionContext, CancellationToken cancellation);
+    Task ProcessError(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation);
 
     /// <summary>
-    /// Signals no more <see cref="ProcessValue(T, IAKBExecutionContext, CancellationToken)"/> - not more input.
+    /// Signals no more <see cref="ProcessValue(T, AKBExecutionContext, CancellationToken)"/> - not more input.
     /// </summary>
     /// <param name="force">true - terminate immediately; false - run to the end normally.</param>
     /// <param name="executionContext">The execution context is same for one request.</param>
     /// <param name="cancellation">stop or throw an exception</param>
     /// <returns>Task finished when is handled or buffer are empty.</returns>
-    Task ProcessDone(bool force, IAKBExecutionContext executionContext, CancellationToken cancellation);
+    Task ProcessDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation);
 }
 
 public interface IAKBParameterSource<T> : IAKBConnectionPoint, IAKBParameterSourceProcess<T> {

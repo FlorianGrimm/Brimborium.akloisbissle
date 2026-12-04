@@ -1,4 +1,4 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿namespace Brimborium.Akloisbissle.Blocks;
 
 public sealed class AKBResultSink<T> 
     : AKBBaseResultSink<T>
@@ -13,14 +13,14 @@ public sealed class AKBResultSink<T>
         => this.HandleConnectTo(new AKBConnection<T>(this, nextParameterSource));
 
     /// <inheritdoc />
-    public Task NextValue(T value, IAKBExecutionContext executionContext, CancellationToken cancellation)
+    public Task NextValue(T value, AKBExecutionContext executionContext, CancellationToken cancellation)
         => this.WriteValue(value, executionContext, cancellation);
 
     /// <inheritdoc />
-    public Task NextError(Exception error, IAKBExecutionContext executionContext, CancellationToken cancellation)
+    public Task NextError(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation)
         => this.WriteError(error, executionContext, cancellation);
 
     /// <inheritdoc />
-    public Task NextDone(bool force, IAKBExecutionContext executionContext, CancellationToken cancellation)
+    public Task NextDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation)
         => this.WriteDone(force, executionContext, cancellation);
 }

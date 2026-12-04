@@ -1,18 +1,18 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿namespace Brimborium.Akloisbissle.Blocks;
 
 [DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
 public sealed class AKBParameterSource<T>
     : IAKBParameterSource<T> {
-    private readonly Func<T, IAKBExecutionContext, CancellationToken, Task> _OnValue;
-    private readonly Func<Exception, IAKBExecutionContext, CancellationToken, Task> _OnError;
-    private readonly Func<bool, IAKBExecutionContext, CancellationToken, Task> _OnDone;
+    private readonly Func<T, AKBExecutionContext, CancellationToken, Task> _OnValue;
+    private readonly Func<Exception, AKBExecutionContext, CancellationToken, Task> _OnError;
+    private readonly Func<bool, AKBExecutionContext, CancellationToken, Task> _OnDone;
     private readonly string _Name;
     private bool _IsDone;
 
     public AKBParameterSource(
-        Func<T, IAKBExecutionContext, CancellationToken, Task> onValue,
-        Func<Exception, IAKBExecutionContext, CancellationToken, Task> onError,
-        Func<bool, IAKBExecutionContext, CancellationToken, Task> onDone,
+        Func<T, AKBExecutionContext, CancellationToken, Task> onValue,
+        Func<Exception, AKBExecutionContext, CancellationToken, Task> onError,
+        Func<bool, AKBExecutionContext, CancellationToken, Task> onDone,
         string name) {
         this._OnValue = onValue;
         this._OnError = onError;
@@ -30,7 +30,7 @@ public sealed class AKBParameterSource<T>
     void IAKBParameterSource<T>.OnDisconnected(AKBConnection<T> connection) => AKBConnection<T>.HandleOnDisconnected(ref this._Connection, connection);
     bool IAKBParameterSource<T>.GetParameterSourceIsConnected() => AKBConnection<T>.GetIsConnected(ref this._Connection);
 
-    async Task IAKBParameterSourceProcess<T>.ProcessValue(T value, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    async Task IAKBParameterSourceProcess<T>.ProcessValue(T value, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._IsDone) {
             throw new AKBAlreadyDoneException();
         }
@@ -43,7 +43,7 @@ public sealed class AKBParameterSource<T>
         }
     }
 
-    async Task IAKBParameterSourceProcess<T>.ProcessError(Exception error, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    async Task IAKBParameterSourceProcess<T>.ProcessError(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._IsDone) {
             throw new AKBAlreadyDoneException();
         }
@@ -51,7 +51,7 @@ public sealed class AKBParameterSource<T>
         await this._OnError(error, executionContext, cancellation);
     }
 
-    async Task IAKBParameterSourceProcess<T>.ProcessDone(bool force, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    async Task IAKBParameterSourceProcess<T>.ProcessDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._IsDone) { return; }
         this._IsDone = true;
         await executionContext.LogProcessDone(force, this).ConfigureAwait(false);

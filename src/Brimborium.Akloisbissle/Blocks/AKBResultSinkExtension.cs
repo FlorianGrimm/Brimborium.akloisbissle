@@ -1,4 +1,4 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿namespace Brimborium.Akloisbissle.Blocks;
 
 public static class AKBResultSinkExtension {
     extension(AKBCollectionDisposable collectionDisposable) {
@@ -16,9 +16,9 @@ public static class AKBResultSinkExtension {
         }
 
         public IAKBResultSink<TOut> Translate<TOut>(
-            Func<T /*value*/, IAKBResultSinkNext<TOut> /*nextSource*/, IAKBExecutionContext /* executionContext */, CancellationToken /* cancellation */, Task> translateValue,
-            Func<Exception, IAKBResultSinkNext<TOut>, IAKBExecutionContext, CancellationToken, Task>? translateError,
-            Func<bool, IAKBResultSinkNext<TOut>, IAKBExecutionContext, CancellationToken, Task>? translateDone,
+            Func<T /*value*/, IAKBResultSinkNext<TOut> /*nextSource*/, AKBExecutionContext /* executionContext */, CancellationToken /* cancellation */, Task> translateValue,
+            Func<Exception, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateError,
+            Func<bool, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateDone,
             string name,
             AKBCollectionDisposable collectionDisposable) {
             var akbTranslate = new AKBTranslate<T, TOut>(
@@ -32,9 +32,9 @@ public static class AKBResultSinkExtension {
 
         public void Translate<TOut>(
             IAKBParameterSource<TOut> nextSource, 
-            Func<T /*value*/, IAKBResultSinkNext<TOut> /*nextSource*/, IAKBExecutionContext /* executionContext */, CancellationToken /* cancellation */, Task> translateValue,
-            Func<Exception, IAKBResultSinkNext<TOut>, IAKBExecutionContext, CancellationToken, Task>? translateError,
-            Func<bool, IAKBResultSinkNext<TOut>, IAKBExecutionContext, CancellationToken, Task>? translateDone,
+            Func<T /*value*/, IAKBResultSinkNext<TOut> /*nextSource*/, AKBExecutionContext /* executionContext */, CancellationToken /* cancellation */, Task> translateValue,
+            Func<Exception, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateError,
+            Func<bool, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateDone,
             string name,
             AKBCollectionDisposable collectionDisposable) {
             var akbTranslate = new AKBTranslate<T, TOut>(

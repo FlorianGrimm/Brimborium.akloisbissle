@@ -1,4 +1,4 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿namespace Brimborium.Akloisbissle.Services;
 
 public sealed class AKBLoggerToList : IAKBLogger {
     private readonly System.Threading.Lock _Lock = new();

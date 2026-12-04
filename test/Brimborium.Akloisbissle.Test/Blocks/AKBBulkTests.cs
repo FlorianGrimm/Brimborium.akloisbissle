@@ -1,4 +1,7 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿using Brimborium.Akloisbissle.Blocks;
+using Brimborium.Akloisbissle.Services;
+
+namespace Brimborium.Akloisbissle.Blocks;
 
 public class AKBBulkTests {
     [Test]
@@ -9,7 +12,9 @@ public class AKBBulkTests {
             new AKBBulkOptions { ChannelSize = -1, MaxBufferSize = 2 },
             "bulk");
         AKBResultSinkList<List<int>> sink = new("batches");
-        AKBExecutionContext executionContext = new(new AKBLoggerToList());
+        AKBLoggerToList akbLogger = new();
+        AKBExecutionContext executionContext = new([akbLogger]);
+
 
         bulk.ConnectTo(sink, collectionDisposable);
 
@@ -35,7 +40,9 @@ public class AKBBulkTests {
             new AKBBulkOptions { ChannelSize = -1, MaxBufferSize = -1 },
             "bulk");
         AKBResultSinkList<List<int>> sink = new("batches");
-        AKBExecutionContext executionContext = new(new AKBLoggerToList());
+        AKBLoggerToList akbLogger = new();
+        AKBExecutionContext executionContext = new([akbLogger]);
+
 
         bulk.ConnectTo(sink, collectionDisposable);
 

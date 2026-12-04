@@ -1,4 +1,7 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿using Brimborium.Akloisbissle.Blocks;
+using Brimborium.Akloisbissle.Services;
+
+namespace Brimborium.Akloisbissle.Blocks;
 
 public class AKBBufferTests {
     [Test]
@@ -33,8 +36,8 @@ public class AKBBufferLogic001 {
     public async Task<List<int>> ExecuteAsync(int request, CancellationToken cancellation) {
         using (AKBCollectionDisposable collectionDisposable = new()) {
             AKBLoggerToList akbLogger = new();
-            AKBExecutionContext executionContext = new(akbLogger);
-            AKBValueSourceSink<int> parameter = new(nameof(parameter));
+            AKBExecutionContext executionContext = new([akbLogger]);
+            AKBValue<int> parameter = new(nameof(parameter));
             AKBBuffer<int> buffer = new(nameof(buffer));
             collectionDisposable.Add(buffer);
             AKBResultSinkList<int> resultSinkList = new(nameof(resultSinkList));

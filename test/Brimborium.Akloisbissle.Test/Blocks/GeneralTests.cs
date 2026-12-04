@@ -1,4 +1,7 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿using Brimborium.Akloisbissle.Blocks;
+using Brimborium.Akloisbissle.Services;
+
+namespace Brimborium.Akloisbissle.Blocks;
 
 public class GeneralTests {
     [Test]
@@ -36,7 +39,7 @@ public class Test3001LogicService {
     public async Task<Test3001Response> ExecuteAsync(Test3001Request request, CancellationToken cancellation) {
         using (AKBCollectionDisposable collectionDisposable = new()) {
             AKBLoggerToList akbLogger = new();
-            AKBExecutionContext executionContext = new(akbLogger);
+            AKBExecutionContext executionContext = new([akbLogger]);
             AKBValue<string> parameter = new(name:nameof(parameter));
             AKBResultSinkList<string> resultSinkList = new(name:nameof(resultSinkList));
             Test3002DataBlock test3002DataBlock = new(name:nameof(test3002DataBlock));
@@ -98,12 +101,12 @@ public class Test3002DataBlock {
         this.Source2 = new AKBParameterSource<string>(this.HandleSource2ValueAsync, this.Sink2.NextError, this.Sink2.NextDone, $"{name}.Source2");
     }
 
-    public async Task HandleSource1ValueAsync(string value, IAKBExecutionContext context, CancellationToken cancellation) {
+    public async Task HandleSource1ValueAsync(string value, AKBExecutionContext context, CancellationToken cancellation) {
         var index = this.Index++;
         await this.Sink1.NextValue($"{value}{index}", context, cancellation).ConfigureAwait(false);
     }
 
-    public async Task HandleSource2ValueAsync(string value, IAKBExecutionContext context, CancellationToken cancellation) {
+    public async Task HandleSource2ValueAsync(string value, AKBExecutionContext context, CancellationToken cancellation) {
         var index = this.Index++;
         await this.Sink2.NextValue($"{value}{index}", context, cancellation).ConfigureAwait(false);
     }
@@ -121,16 +124,16 @@ public class Test3003DataBlock {
         this.Source = new AKBParameterSource<string>(this.HandleValueAsync, this.HandleErrorAsync, this.HandleDoneAsync, $"{name}.{nameof(this.Source)}");
     }
 
-    private async Task HandleValueAsync(string value, IAKBExecutionContext context, CancellationToken cancellation) {
+    private async Task HandleValueAsync(string value, AKBExecutionContext context, CancellationToken cancellation) {
         await Task.Delay(1, cancellation);
         var nextValue = $"{value}!";
         await this.Sink.NextValue(nextValue, context, cancellation).ConfigureAwait(false);
     }
 
-    private Task HandleErrorAsync(Exception error, IAKBExecutionContext context, CancellationToken cancellation)
+    private Task HandleErrorAsync(Exception error, AKBExecutionContext context, CancellationToken cancellation)
         => this.Sink.NextError(error, context, cancellation);
 
-    private async Task HandleDoneAsync(bool force, IAKBExecutionContext context, CancellationToken cancellation) {
+    private async Task HandleDoneAsync(bool force, AKBExecutionContext context, CancellationToken cancellation) {
         await Task.Delay(10, cancellation);
         await this.Sink.NextDone(force, context, cancellation).ConfigureAwait(false);
         await Task.Delay(10, cancellation);

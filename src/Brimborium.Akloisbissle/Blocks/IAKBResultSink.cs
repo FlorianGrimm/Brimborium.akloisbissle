@@ -1,4 +1,4 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿namespace Brimborium.Akloisbissle.Blocks;
 
 public interface IAKBResultSinkNext<T> : IAKBConnectionPoint {
 
@@ -9,7 +9,7 @@ public interface IAKBResultSinkNext<T> : IAKBConnectionPoint {
     /// <param name="executionContext"></param>
     /// <param name="cancellation">stop or throw an exception</param>
     /// <returns>Task finished when is handled or buffered.</returns>
-    Task NextValue(T value, IAKBExecutionContext executionContext, CancellationToken cancellation);
+    Task NextValue(T value, AKBExecutionContext executionContext, CancellationToken cancellation);
 
     /// <summary>
     /// An error occurred - propagate.
@@ -18,16 +18,16 @@ public interface IAKBResultSinkNext<T> : IAKBConnectionPoint {
     /// <param name="executionContext">The execution context is same for one request.</param>
     /// <param name="cancellation">stop or throw an exception</param>
     /// <returns>Task finished when is handled or buffered.</returns>
-    Task NextError(Exception error, IAKBExecutionContext executionContext, CancellationToken cancellation);
+    Task NextError(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation);
 
     /// <summary>
-    /// No more <see cref="NextValue(T, IAKBExecutionContext, CancellationToken)"/> - not more input.
+    /// No more <see cref="NextValue(T, AKBExecutionContext, CancellationToken)"/> - not more input.
     /// </summary>
     /// <param name="force">true - terminate immediately; false - run to the end normally.</param>
     /// <param name="executionContext">The execution context is same for one request.</param>
     /// <param name="cancellation">stop or throw an exception</param>
     /// <returns>Task finished when is handled or buffer are empty.</returns>
-    Task NextDone(bool force, IAKBExecutionContext executionContext, CancellationToken cancellation);
+    Task NextDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation);
 }
 
 public interface IAKBResultSink<T> : IAKBConnectionPoint {

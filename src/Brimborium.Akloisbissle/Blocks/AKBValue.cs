@@ -1,23 +1,23 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿namespace Brimborium.Akloisbissle.Blocks;
 
 public class AKBValue<T>
     : AKBBaseResultSink<T>
     , IAKBResultSink<T>
     , IAKBParameterSource<T>
     , IAKBResultSinkNext<T> {
-    private readonly Func<T, IAKBExecutionContext, CancellationToken, Task>? _OnChanged;
-    private readonly Func<T, IAKBExecutionContext, CancellationToken, Task>? _OnValue;
-    private readonly Func<Exception, IAKBExecutionContext, CancellationToken, Task>? _OnError;
-    private readonly Func<bool, IAKBExecutionContext, CancellationToken, Task>? _OnDone;
+    private readonly Func<T, AKBExecutionContext, CancellationToken, Task>? _OnChanged;
+    private readonly Func<T, AKBExecutionContext, CancellationToken, Task>? _OnValue;
+    private readonly Func<Exception, AKBExecutionContext, CancellationToken, Task>? _OnError;
+    private readonly Func<bool, AKBExecutionContext, CancellationToken, Task>? _OnDone;
     private T _Value = default!;
     private bool _HasValue = false;
 
     public AKBValue(
         string name,
-        Func<T, IAKBExecutionContext, CancellationToken, Task>? onChanged = default,
-        Func<T, IAKBExecutionContext, CancellationToken, Task>? onValue = default,
-        Func<Exception, IAKBExecutionContext, CancellationToken, Task>? onError = default,
-        Func<bool, IAKBExecutionContext, CancellationToken, Task>? onDone = default
+        Func<T, AKBExecutionContext, CancellationToken, Task>? onChanged = default,
+        Func<T, AKBExecutionContext, CancellationToken, Task>? onValue = default,
+        Func<Exception, AKBExecutionContext, CancellationToken, Task>? onError = default,
+        Func<bool, AKBExecutionContext, CancellationToken, Task>? onDone = default
         ) : base(name) {
         this._OnChanged = onChanged;
         this._OnValue = onValue;
@@ -35,15 +35,15 @@ public class AKBValue<T>
     }
 
     /// <inheritdoc />
-    public Task NextValue(T value, IAKBExecutionContext executionContext, CancellationToken cancellation)
+    public Task NextValue(T value, AKBExecutionContext executionContext, CancellationToken cancellation)
         => this.WriteValue(value, executionContext, cancellation);
 
     /// <inheritdoc />
-    public Task NextError(Exception error, IAKBExecutionContext executionContext, CancellationToken cancellation)
+    public Task NextError(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation)
         => this.WriteError(error, executionContext, cancellation);
 
     /// <inheritdoc />
-    public Task NextDone(bool force, IAKBExecutionContext executionContext, CancellationToken cancellation)
+    public Task NextDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation)
         => this.WriteDone(force, executionContext, cancellation);
 
     /// <inheritdoc />
@@ -55,7 +55,7 @@ public class AKBValue<T>
 
 
     /// <inheritdoc />
-    public async Task ProcessValue(T value, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    public async Task ProcessValue(T value, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._OnChanged is { } onChanged) {
             await onChanged(value, executionContext, cancellation).ConfigureAwait(false);
         }
@@ -67,7 +67,7 @@ public class AKBValue<T>
     }
 
     /// <inheritdoc />
-    public async Task ProcessError(Exception error, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    public async Task ProcessError(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._OnError is { } onError) {
             await onError(error, executionContext, cancellation).ConfigureAwait(false);
         } else {
@@ -76,7 +76,7 @@ public class AKBValue<T>
     }
 
     /// <inheritdoc />
-    public async Task ProcessDone(bool force, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    public async Task ProcessDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._OnDone is { } onDone) {
             await onDone(force, executionContext, cancellation).ConfigureAwait(false);
         } else {

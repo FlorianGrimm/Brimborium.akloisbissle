@@ -1,4 +1,4 @@
-﻿namespace Brimborium.Akloisbissle;
+﻿namespace Brimborium.Akloisbissle.Services;
 
 public static class ActionDisposable {
     public static ActionDisposable<V> Create<V>(V value, Action<V> action)
