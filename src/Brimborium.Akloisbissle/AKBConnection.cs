@@ -12,12 +12,13 @@ public sealed class AKBConnection<T>(
         IAKBResultSink<T> resultSink,
         IAKBParameterSource<T> nextParameterSource
     ) : IAKBParameterSourceProcess<T> {
+    private readonly System.Threading.Lock _Lock = new();
     private readonly IAKBResultSink<T> _ResultSink = resultSink;
     private readonly IAKBParameterSource<T> _NextParameterSource = nextParameterSource;
     private bool _IsDone;
 
     /// <inheritdoc/>
-    public string GetName()=> $"Connection<{this._ResultSink.GetName()}->{this._NextParameterSource.GetName()}>";
+    public string GetName() => $"Connection<{this._ResultSink.GetName()}->{this._NextParameterSource.GetName()}>";
 
     /// <summary>
     /// Gets the result sink.
@@ -31,14 +32,6 @@ public sealed class AKBConnection<T>(
 
     // a single list of AKBConnection<T> with the same NextParameterSource.
     private AKBConnection<T>? _NextConnection;
-
-    /// <summary>
-    /// Sets the NextConnection a part of single list with the same NextParameterSource.
-    /// </summary>
-    /// <param name="nextConnection">The next connection, or <see langword="null" /> to clear it.</param>
-    public void SetNextConnection(AKBConnection<T>? nextConnection) {
-        this._NextConnection = nextConnection;
-    }
 
     /// <summary>
     /// Gets the next connected connection.
@@ -73,7 +66,7 @@ public sealed class AKBConnection<T>(
     public async Task ProcessValue(T value, IAKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._IsDone) {
             throw new AKBAlreadyDoneException();
-        } else if(this._IsDisconnected){
+        } else if (this._IsDisconnected) {
             throw new AKBAlreadyDisconnectedException();
         } else {
             await this._NextParameterSource.ProcessValue(value, executionContext, cancellation);
@@ -99,10 +92,21 @@ public sealed class AKBConnection<T>(
     /// <param name="thisConnection">A reference to the current connection; may be null.</param>
     /// <param name="newConnection">The connection to set as current.</param>
     public static void HandleOnConnected(ref AKBConnection<T>? thisConnection, AKBConnection<T> newConnection) {
-        if (thisConnection is { } currentConnection) {
-            newConnection.SetNextConnection(currentConnection);
+        while (thisConnection is { } thatConnection) {
+            using (thatConnection._Lock.EnterScope()) {
+                if (thisConnection is { } currentConnection) {
+                    if (ReferenceEquals(thatConnection, currentConnection)) {
+                        newConnection._NextConnection = currentConnection;
+                        thisConnection = newConnection;
+                        return;
+                    }
+                }
+            }
+        } 
+        
+        {
+            thisConnection = newConnection;
         }
-        thisConnection = newConnection;
     }
 
     /// <summary>
@@ -117,14 +121,16 @@ public sealed class AKBConnection<T>(
         } else {
             return;
         }
-        if (thisConnection is { }) {
-            while (thisConnection is { } currentConnection) {
-                if (currentConnection is { } connection) {
-                    if (connection._IsDone || connection._IsDisconnected) {
-                        thisConnection = connection.GetNextConnection();
-                        continue;
-                    } else {
-                        return;
+
+        while (thisConnection is { } thatConnection) {
+            using (thatConnection._Lock.EnterScope()) {
+                if (thisConnection is { } currentConnection) {
+                    if (ReferenceEquals(thatConnection, currentConnection)) {
+                        if (currentConnection._IsDisconnected) {
+                            thisConnection = currentConnection._NextConnection;
+                        } else {
+                            return;
+                        }
                     }
                 }
             }
@@ -138,18 +144,20 @@ public sealed class AKBConnection<T>(
     /// set to null if none remains.</param>
     /// <returns>true if an active connection is found; otherwise, false.</returns>
     public static bool GetIsConnected(ref AKBConnection<T>? thisConnection) {
-        while (thisConnection is { }) {
-            if (thisConnection is { } connection) {
-                if (connection._IsDone || connection._IsDisconnected) {
-                    thisConnection = connection._NextConnection;
-                    continue;
-                } else {
-                    return true;
+        while (thisConnection is { } thatConnection) {
+            using (thatConnection._Lock.EnterScope()) {
+                if (thisConnection is { } currentConnection) {
+                    if (ReferenceEquals(thatConnection, currentConnection)) {
+                        if (currentConnection._IsDisconnected) {
+                            thisConnection = currentConnection._NextConnection;
+                        } else {
+                            return true;
+                        }
+                    }
                 }
-            } else {
-                break;
             }
         }
+
         return false;
     }
 }

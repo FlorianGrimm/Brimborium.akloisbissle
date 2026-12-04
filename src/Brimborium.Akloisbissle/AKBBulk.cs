@@ -1,6 +1,7 @@
 ﻿namespace Brimborium.Akloisbissle;
 
 public sealed class AKBBulkOptions {
+    public bool IsEnabled { get; set; } = true;
     public int ChannelSize { get; set; } = -1;
     public int MaxBufferSize { get; set; } = -1;
     public int CancelDelayMS { get; set; } = 100;
@@ -9,7 +10,6 @@ public sealed class AKBBulkOptions {
 public sealed class AKBBulk<T>
     : AKBBaseResultSink<List<T>>
     , IAKBParameterSource<T>
-    , IAKBParameterSourceProcess<T>
     , IAKBResultSink<List<T>>
     , IDisposable {
     private readonly CancellationTokenSource _CancellationTokenSource = new();
@@ -18,6 +18,7 @@ public sealed class AKBBulk<T>
     private readonly int _CancelDelayMS;
     private readonly ChannelWriter<AKBBulkItem<T>> _ChannelWriter;
 
+    public readonly AKBResultSinkLast<bool> IsEnabled;
     public AKBBulk(
         string name
         ) : this(default, default, name) {
@@ -32,6 +33,7 @@ public sealed class AKBBulk<T>
         this._MaxBufferSize = options.MaxBufferSize;
         this._CancelDelayMS = options.CancelDelayMS;
         this._ChannelWriter = this._Channel.Writer;
+        this.IsEnabled = new AKBResultSinkLast<bool>($"{name}.IsEnabled");
     }
 
     private static Channel<AKBBulkItem<T>> CreateChannel(int channelSize) {
@@ -55,8 +57,14 @@ public sealed class AKBBulk<T>
     }
 
     /// <inheritdoc />
-    public bool GetIsConnected() => AKBConnection<T>.GetIsConnected(ref this._Connection);
+    public IDisposable ConnectTo(IAKBParameterSource<List<T>> nextParameterSource)
+        => this.HandleConnectTo(new AKBConnection<List<T>>(this, nextParameterSource));
 
+    /// <inheritdoc />
+    public bool GetResultSinkIsConnected() => this.HandleGetIsConnected();
+
+    /// <inheritdoc />
+    public bool GetParameterSourceIsConnected() => AKBConnection<T>.GetIsConnected(ref this._Connection);
 
     /// <inheritdoc />
     public bool GetIsDone() => this.IsDone;
@@ -89,15 +97,13 @@ public sealed class AKBBulk<T>
                 this._CancellationTokenSource.CancelAfter(this._CancelDelayMS);
             }
 
+            await this.IsEnabled.ProcessDone(force, executionContext, cancellation).ConfigureAwait(false);
+
             await this._TaskExecuteLoop.ConfigureAwait(false);
 
             await this.WriteDone(force, executionContext, cancellation).ConfigureAwait(false);
         }
     }
-
-    /// <inheritdoc />
-    public IDisposable ConnectTo(IAKBParameterSource<List<T>> nextParameterSource)
-        => this.HandleConnectTo(new AKBConnection<List<T>>(this, nextParameterSource));
 
 
     private readonly System.Threading.Lock _Lock = new();

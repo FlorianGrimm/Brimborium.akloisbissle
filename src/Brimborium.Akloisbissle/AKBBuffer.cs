@@ -9,7 +9,6 @@ public sealed class AKBBufferOptions {
 public sealed class AKBBuffer<T>
     : AKBBaseResultSink<T>
     , IAKBParameterSource<T>
-    , IAKBParameterSourceProcess<T>
     , IAKBResultSink<T>
     , IDisposable {
     private readonly CancellationTokenSource _CancellationTokenSource = new();
@@ -53,11 +52,17 @@ public sealed class AKBBuffer<T>
     }
 
     /// <inheritdoc />
-    public bool GetIsConnected() => AKBConnection<T>.GetIsConnected(ref this._Connection);
+    public bool GetResultSinkIsConnected() => this.HandleGetIsConnected();
 
+    /// <inheritdoc />
+    public bool GetParameterSourceIsConnected() => AKBConnection<T>.GetIsConnected(ref this._Connection);
 
     /// <inheritdoc />
     public bool GetIsDone() => this.IsDone;
+
+    /// <inheritdoc />
+    public IDisposable ConnectTo(IAKBParameterSource<T> nextParameterSource)
+        => this.HandleConnectTo(new AKBConnection<T>(this, nextParameterSource));
 
     /// <inheritdoc />
     public async Task ProcessValue(T value, IAKBExecutionContext executionContext, CancellationToken cancellation) {
@@ -90,11 +95,6 @@ public sealed class AKBBuffer<T>
             await this.WriteDone(force, executionContext, cancellation).ConfigureAwait(false);
         }
     }
-
-    /// <inheritdoc />
-    public IDisposable ConnectTo(IAKBParameterSource<T> nextParameterSource)
-        => this.HandleConnectTo(new AKBConnection<T>(this, nextParameterSource));
-
 
     private readonly System.Threading.Lock _Lock = new();
     private bool _IsExecuteLoopRunning;

@@ -108,4 +108,12 @@ public class AKBBaseResultSink<T> : IAKBConnectionPoint {
         connection.NextParameterSource.OnConnected(connection);
         return ActionDisposable.Create(connection, this.Disconnect);
     }
+
+    /// <summary>
+    /// Determines whether the handle is connected.
+    /// </summary>
+    /// <returns><see langword="true"/> if at least one next handle exists; otherwise, <see langword="false"/>.</returns>
+    protected bool HandleGetIsConnected() {
+        return this.ListNext.Count > 0;
+    }
 }

@@ -47,5 +47,11 @@ public interface IAKBParameterSource<T> : IAKBConnectionPoint, IAKBParameterSour
     /// </summary>
     /// <param name="connection">The connection that disconnected.</param>
     void OnDisconnected(AKBConnection<T> connection);
+
+    /// <summary>
+    /// Information if is connected.
+    /// </summary>
+    /// <returns>true if is connected.</returns>
+    bool GetParameterSourceIsConnected();
 }
 

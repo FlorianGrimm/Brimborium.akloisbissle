@@ -32,10 +32,10 @@ public interface IAKBResultSinkNext<T> : IAKBConnectionPoint {
 
 public interface IAKBResultSink<T> : IAKBConnectionPoint {
     /// <summary>
-    /// Information if is done.
+    /// Information if is connected.
     /// </summary>
-    /// <returns>true if done.</returns>
-    bool GetIsConnected();
+    /// <returns>true if is connected.</returns>
+    bool GetResultSinkIsConnected();
 
     /// <summary>
     /// Connect this result sink to the next parameter source. The connection is established and the next parameter source is informed about the connection.

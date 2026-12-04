@@ -22,36 +22,42 @@ public sealed class AKBLoggerToList : IAKBLogger {
         return result;
     }
 
-    public Task LogProcessValue<T>(T value, IAKBConnectionPoint connectionPoint) {
+    /// <inheritdoc/>
+    public Task LogProcessValue<T>(T value, IAKBConnectionPoint connectionPoint, string executionContextId) {
         AKBLoggerItem item = new(
             this._TimeProvider.GetLocalNow(),
             AKBLoggerItemKind.ProcessValue,
             connectionPoint.GetName(),
             this._LoggerValueConverter.ConvertToString<T>(value),
-            default
+            default,
+            executionContextId
             );
         using (this._Lock.EnterScope()) { this._Items.Add(item); }
         return Task.CompletedTask;
     }
 
-    public Task LogProcessError(Exception error, IAKBConnectionPoint connectionPoint) {
+    /// <inheritdoc/>
+    public Task LogProcessError(Exception error, IAKBConnectionPoint connectionPoint, string executionContextId) {
         AKBLoggerItem item = new(
             this._TimeProvider.GetLocalNow(),
             AKBLoggerItemKind.ProcessError,
             connectionPoint.GetName(),
             default,
-            error);
+            error,
+            executionContextId);
         using (this._Lock.EnterScope()) { this._Items.Add(item); }
         return Task.CompletedTask;
     }
 
-    public Task LogProcessDone(bool force, IAKBConnectionPoint connectionPoint) {
+    /// <inheritdoc/>
+    public Task LogProcessDone(bool force, IAKBConnectionPoint connectionPoint, string executionContextId) {
         AKBLoggerItem item = new(
             this._TimeProvider.GetLocalNow(),
             AKBLoggerItemKind.ProcessDone,
             connectionPoint.GetName(),
             (force ? "force" : ""),
-            default);
+            default,
+            executionContextId);
         using (this._Lock.EnterScope()) { this._Items.Add(item); }
         return Task.CompletedTask;
     }
@@ -59,9 +65,19 @@ public sealed class AKBLoggerToList : IAKBLogger {
 
 public enum AKBLoggerItemKind { ProcessValue, ProcessError, ProcessDone }
 
+/// <summary>
+/// Represents a logged event associated with a connection point and execution context.
+/// </summary>
+/// <param name="At">The date and time when the event occurred.</param>
+/// <param name="Kind">The kind of logged event.</param>
+/// <param name="ConnectionPoint">The connection point associated with the event.</param>
+/// <param name="Value">The optional value recorded for the event.</param>
+/// <param name="Error">The optional exception associated with the event.</param>
+/// <param name="ExecutionContextId">The identifier of the execution context associated with the event.</param>
 public sealed record AKBLoggerItem(
     System.DateTimeOffset At,
     AKBLoggerItemKind Kind,
     string ConnectionPoint,
     string? Value,
-    Exception? Error);
+    Exception? Error,
+    string ExecutionContextId);

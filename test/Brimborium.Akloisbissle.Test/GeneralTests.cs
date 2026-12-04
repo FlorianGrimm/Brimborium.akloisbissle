@@ -18,7 +18,7 @@ public class GeneralTests {
         {
             CancellationToken cancellation = CancellationToken.None;
             var test001LogicService = scopeServiceProvider.GetRequiredService<Test3001LogicService>();
-            Test3001Request request = new("TestA");
+            Test3001Request request = new("Test");
             Test3001Response response = await test001LogicService.ExecuteAsync(request, cancellation).ConfigureAwait(false);
             await Assert.That(response.Content).IsEqualTo("Test0!,Test1!");
         }
@@ -37,25 +37,25 @@ public class Test3001LogicService {
         using (AKBCollectionDisposable collectionDisposable = new()) {
             AKBLoggerToList akbLogger = new();
             AKBExecutionContext executionContext = new(akbLogger);
-            AKBValueSourceSink<string> parameter = new(nameof(parameter));
-            AKBResultSinkList<string> resultSinkList = new(nameof(resultSinkList));
-            Test3002DataBlock test3002DataBlock = new(nameof(test3002DataBlock));
-            Test3003DataBlock test3003DataBlock = new(nameof(test3003DataBlock));
-            parameter.ConnectTo(test3002DataBlock.Source1, collectionDisposable);
-            parameter.ConnectTo(test3002DataBlock.Source2, collectionDisposable);
-            test3002DataBlock.Sink1.ConnectTo(test3003DataBlock.Source, collectionDisposable);
-            test3002DataBlock.Sink2.ConnectTo(test3003DataBlock.Source, collectionDisposable);
-            test3003DataBlock.Sink.ConnectTo(resultSinkList, collectionDisposable);
+            AKBValue<string> parameter = new(name:nameof(parameter));
+            AKBResultSinkList<string> resultSinkList = new(name:nameof(resultSinkList));
+            Test3002DataBlock test3002DataBlock = new(name:nameof(test3002DataBlock));
+            Test3003DataBlock test3003DataBlock = new(name:nameof(test3003DataBlock));
+            collectionDisposable.ConnectTo(parameter, test3002DataBlock.Source1);
+            collectionDisposable.ConnectTo(parameter, test3002DataBlock.Source2);
+            collectionDisposable.ConnectTo(test3002DataBlock.Sink1, test3003DataBlock.Source);
+            collectionDisposable.ConnectTo(test3002DataBlock.Sink2, test3003DataBlock.Source);
+            collectionDisposable.ConnectTo(test3003DataBlock.Sink, resultSinkList);
             await parameter.NextValue(request.Name, executionContext, cancellation).ConfigureAwait(false);
             await parameter.NextDone(false, executionContext, cancellation).ConfigureAwait(false);
 
             await Assert.That(parameter.GetIsDone()).IsTrue();
             await Assert.That(test3002DataBlock.Source1.GetIsDone()).IsTrue();
             await Assert.That(test3002DataBlock.Source2.GetIsDone()).IsTrue();
-            await Assert.That(test3002DataBlock.Sink1.GetIsConnected()).IsTrue();
-            await Assert.That(test3002DataBlock.Sink2.GetIsConnected()).IsTrue();
+            await Assert.That(test3002DataBlock.Sink1.GetResultSinkIsConnected()).IsTrue();
+            await Assert.That(test3002DataBlock.Sink2.GetResultSinkIsConnected()).IsTrue();
             await Assert.That(test3003DataBlock.Source.GetIsDone()).IsTrue();
-            await Assert.That(test3003DataBlock.Sink.GetIsConnected()).IsTrue();
+            await Assert.That(test3003DataBlock.Sink.GetResultSinkIsConnected()).IsTrue();
             await Assert.That(resultSinkList.GetIsDone()).IsTrue();
 
             var logItems = akbLogger.GetItems();
@@ -63,15 +63,17 @@ public class Test3001LogicService {
 
             var actual = string.Join(";", logItems.Select(i => $"{i.Kind},{i.ConnectionPoint},{i.Value}"));
             await Assert.That(actual).IsEqualTo(
-                "ProcessValue,parameter,TestA;" +
-                "ProcessValue,test3002DataBlock.Sink1,TestA0;" +
-                "ProcessValue,test3003DataBlock.Sink,TestA0!;" +
-                "ProcessValue,test3002DataBlock.Sink2,TestA1;" +
-                "ProcessValue,test3003DataBlock.Sink,TestA1!;" +
+                "ProcessValue,parameter,Test;" +
+                "ProcessValue,test3002DataBlock.Sink1,Test0;" +
+                "ProcessValue,test3003DataBlock.Sink,Test0!;" +
+                "ProcessValue,test3002DataBlock.Sink2,Test1;" +
+                "ProcessValue,test3003DataBlock.Sink,Test1!;" +
                 "ProcessDone,parameter,;" +
                 "ProcessDone,test3002DataBlock.Sink1,;" +
                 "ProcessDone,test3003DataBlock.Sink,;" +
-                "ProcessDone,test3002DataBlock.Sink2,");
+                "ProcessDone,resultSinkList,;" +
+                "ProcessDone,test3002DataBlock.Sink2,"
+                );
 
             if (resultSinkList.TryGetValue(out var listResult)) {
                 return new Test3001Response(string.Join(",", listResult));
@@ -82,8 +84,8 @@ public class Test3001LogicService {
 }
 
 public class Test3002DataBlock {
-    public readonly AKBSourceDelegate<string> Source1;
-    public readonly AKBSourceDelegate<string> Source2;
+    public readonly AKBParameterSource<string> Source1;
+    public readonly AKBParameterSource<string> Source2;
     public readonly AKBResultSink<string> Sink1;
     public readonly AKBResultSink<string> Sink2;
 
@@ -92,8 +94,8 @@ public class Test3002DataBlock {
     public Test3002DataBlock(string name) {
         this.Sink1 = new AKBResultSink<string>($"{name}.Sink1");
         this.Sink2 = new AKBResultSink<string>($"{name}.Sink2");
-        this.Source1 = new AKBSourceDelegate<string>(this.HandleSource1ValueAsync, this.Sink1.NextError, this.Sink1.NextDone, $"{name}.Source1");
-        this.Source2 = new AKBSourceDelegate<string>(this.HandleSource2ValueAsync, this.Sink2.NextError, this.Sink2.NextDone, $"{name}.Source2");
+        this.Source1 = new AKBParameterSource<string>(this.HandleSource1ValueAsync, this.Sink1.NextError, this.Sink1.NextDone, $"{name}.Source1");
+        this.Source2 = new AKBParameterSource<string>(this.HandleSource2ValueAsync, this.Sink2.NextError, this.Sink2.NextDone, $"{name}.Source2");
     }
 
     public async Task HandleSource1ValueAsync(string value, IAKBExecutionContext context, CancellationToken cancellation) {
@@ -110,13 +112,13 @@ public class Test3002DataBlock {
 [Injectio.Attributes.RegisterScoped]
 public class Test3003DataBlock {
 
-    public readonly AKBSourceDelegate<string> Source;
+    public readonly AKBParameterSource<string> Source;
     public readonly AKBResultSink<string> Sink;
 
     [Microsoft.Extensions.DependencyInjection.ActivatorUtilitiesConstructor]
     public Test3003DataBlock(string name) {
         this.Sink = new AKBResultSink<string>($"{name}.Sink");
-        this.Source = new AKBSourceDelegate<string>(this.HandleValueAsync, this.HandleErrorAsync, this.HandleDoneAsync, $"{name}.{nameof(this.Source)}");
+        this.Source = new AKBParameterSource<string>(this.HandleValueAsync, this.HandleErrorAsync, this.HandleDoneAsync, $"{name}.{nameof(this.Source)}");
     }
 
     private async Task HandleValueAsync(string value, IAKBExecutionContext context, CancellationToken cancellation) {

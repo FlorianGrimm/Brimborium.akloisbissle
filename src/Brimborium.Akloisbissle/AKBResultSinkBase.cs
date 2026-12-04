@@ -21,14 +21,13 @@ public abstract class AKBResultSinkBase<T> : IAKBConnectionPoint, IAKBParameterS
     private AKBConnection<T>? _Connection;
 
     /// <inheritdoc/>
-    public void OnConnected(AKBConnection<T> connection) {
-        AKBConnection<T>.HandleOnConnected(ref this._Connection, connection);
-    }
+    public void OnConnected(AKBConnection<T> connection) => AKBConnection<T>.HandleOnConnected(ref this._Connection, connection);
 
     /// <inheritdoc/>
-    public void OnDisconnected(AKBConnection<T> connection) {
-        AKBConnection<T>.HandleOnDisconnected(ref this._Connection, connection);
-    }
+    public void OnDisconnected(AKBConnection<T> connection) => AKBConnection<T>.HandleOnDisconnected(ref this._Connection, connection);
+
+    /// <inheritdoc />
+    public bool GetParameterSourceIsConnected() => AKBConnection<T>.GetIsConnected(ref this._Connection);
 
     /// <inheritdoc/>
     public bool GetIsDone() => this._IsDone;
@@ -77,6 +76,7 @@ public abstract class AKBResultSinkBase<T> : IAKBConnectionPoint, IAKBParameterS
     public string GetName() => this._Name;
 
     private string GetDebuggerDisplay() => this._Name;
+
 }
 
 /// <summary>
@@ -130,6 +130,7 @@ public sealed class AKBResultSinkFirst<T> : AKBResultSinkBase<T> {
 /// until a value has been received.</remarks>
 /// <typeparam name="T">The type of value received by the sink.</typeparam>
 public sealed class AKBResultSinkLast<T> : AKBResultSinkBase<T> {
+    private readonly Func<T, Task>? _OnChanged;
     private T _Value = default!;
     private bool _HasValue;
 
@@ -139,15 +140,27 @@ public sealed class AKBResultSinkLast<T> : AKBResultSinkBase<T> {
     /// <param name="name">The name of the result sink.</param>
     public AKBResultSinkLast(string name) : base(name) { }
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AKBResultSinkLast"/> class.
+    /// </summary>
+    /// <param name="onChanged">callback</param>
+    /// <param name="name">The name of the result sink.</param>
+    public AKBResultSinkLast(Func<T, Task> onChanged, string name) : base(name) {
+        this._OnChanged = onChanged;
+    }
+
     /// <inheritdoc/>
-    public override Task ProcessValue(T value, IAKBExecutionContext executionContext, CancellationToken cancellation) {
+    public override async Task ProcessValue(T value, IAKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._IsDone) {
             //
         } else {
             this._Value = value;
             this._HasValue = true;
+            await executionContext.LogProcessValue<T>(value, this).ConfigureAwait(false);
+            if (this._OnChanged is { } onChanged) {
+                await onChanged(value).ConfigureAwait(false);
+            }
         }
-        return Task.CompletedTask;
     }
 
     /// <summary>
