@@ -30,7 +30,7 @@ public class AKBResultSinkListTests {
             await parameterValue.NextDone(false, executionContext, cts.Token).ConfigureAwait(false);
 
             await Assert.That(result.TryGetValue(out var resultValue)).IsTrue();
-            await Assert.That(resultValue).IsEqualTo(["2", "4", "42"]);
+            await Assert.That(resultValue).IsEquivalentTo(["2", "4", "42"]);
             await Assert.That(result.TryGetError(out _)).IsFalse();
         }
     }

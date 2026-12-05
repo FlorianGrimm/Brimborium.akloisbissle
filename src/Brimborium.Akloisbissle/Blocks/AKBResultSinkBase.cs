@@ -13,9 +13,6 @@ public abstract class AKBResultSinkBase<T>
     protected AKBConnection<T>? _Connection;
     protected readonly Func<T, Task>? _OnChanged;
 
-    protected T _Value = default!;
-    protected bool _HasValue;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="AKBResultSinkFirst"/> class.
     /// </summary>

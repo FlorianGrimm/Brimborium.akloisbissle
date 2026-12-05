@@ -38,4 +38,28 @@ public sealed class AKBResultSinkList<T>
             await this.WriteValue(value, executionContext, cancellation).ConfigureAwait(false);
         }
     }
+
+    public override Task NextDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
+        if (this._TCSDone is { } tcs) {
+            tcs.SetResult(this._Values);
+        }
+        return base.NextDone(force, executionContext, cancellation);
+    }
+
+    private TaskCompletionSource<List<T>>? _TCSDone;
+
+    public Task<List<T>> GetTaskDone() {
+        if (this.IsDone) {
+            if (this._TCSDone is { } tcs) {
+                return tcs.Task;
+            } else {
+                return Task.FromResult(this._Values);
+            }
+        } else {
+            TaskCompletionSource<List<T>> tcs = new();
+            this._TCSDone = tcs;
+            return tcs.Task;
+        }
+    }
+
 }

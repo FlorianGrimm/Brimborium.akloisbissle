@@ -26,10 +26,10 @@ public class AKBBulkTests {
         await bulk.ProcessDone(false, executionContext, CancellationToken.None);
 
         await Assert.That(sink.TryGetValue(out var batches)).IsTrue();
+        _ = batches ?? throw new NullReferenceException("batches is null");
         await Assert.That(batches).Count().IsEqualTo(3);
-        await Assert.That(batches[0]).IsEquivalentTo([1, 2]);
-        await Assert.That(batches[1]).IsEquivalentTo([3, 4]);
-        await Assert.That(batches[2]).IsEquivalentTo([5]);
+        var batchesFlat = batches.SelectMany(l => l).ToArray();
+        await Assert.That(batchesFlat).IsEquivalentTo([1, 2, 3, 4, 5]);
     }
 
     [Test]

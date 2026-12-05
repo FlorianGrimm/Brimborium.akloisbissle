@@ -23,11 +23,11 @@ public sealed class AKBLoggerToList : IAKBLogger {
     }
 
     /// <inheritdoc/>
-    public Task LogProcessValue<T>(T value, IAKBConnectionPoint connectionPoint, string executionContextId) {
+    public Task LogProcessValue<T>(DateTimeOffset at, T value, IAKBConnectionPoint block, string executionContextId) {
         AKBLoggerItem item = new(
-            this._TimeProvider.GetLocalNow(),
+            at,
             AKBLoggerItemKind.ProcessValue,
-            connectionPoint.GetName(),
+            block.GetName(),
             this._LoggerValueConverter.ConvertToString<T>(value),
             default,
             executionContextId
@@ -37,11 +37,11 @@ public sealed class AKBLoggerToList : IAKBLogger {
     }
 
     /// <inheritdoc/>
-    public Task LogProcessError(Exception error, IAKBConnectionPoint connectionPoint, string executionContextId) {
+    public Task LogProcessError(DateTimeOffset at, Exception error, IAKBConnectionPoint block, string executionContextId) {
         AKBLoggerItem item = new(
-            this._TimeProvider.GetLocalNow(),
+            at,
             AKBLoggerItemKind.ProcessError,
-            connectionPoint.GetName(),
+            block.GetName(),
             default,
             error,
             executionContextId);
@@ -50,20 +50,25 @@ public sealed class AKBLoggerToList : IAKBLogger {
     }
 
     /// <inheritdoc/>
-    public Task LogProcessDone(bool force, IAKBConnectionPoint connectionPoint, string executionContextId) {
+    public Task LogProcessDone(DateTimeOffset at, bool force, IAKBConnectionPoint block, string executionContextId) {
         AKBLoggerItem item = new(
-            this._TimeProvider.GetLocalNow(),
+            at,
             AKBLoggerItemKind.ProcessDone,
-            connectionPoint.GetName(),
+            block.GetName(),
             (force ? "force" : ""),
             default,
             executionContextId);
         using (this._Lock.EnterScope()) { this._Items.Add(item); }
         return Task.CompletedTask;
     }
+
 }
 
-public enum AKBLoggerItemKind { ProcessValue, ProcessError, ProcessDone }
+public enum AKBLoggerItemKind { 
+    ProcessValue, 
+    ProcessError, 
+    ProcessDone
+}
 
 /// <summary>
 /// Represents a logged event associated with a connection point and execution context.

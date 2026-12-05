@@ -1,6 +1,8 @@
 ﻿using Brimborium.Akloisbissle.Blocks;
 using Brimborium.Akloisbissle.Services;
 
+using System.Runtime.CompilerServices;
+
 namespace Brimborium.Akloisbissle.Blocks;
 
 public class GeneralTests {
@@ -86,7 +88,7 @@ public class Test3001LogicService {
     }
 }
 
-public class Test3002DataBlock {
+public class Test3002DataBlock : AKBConnectionPoint {
     public readonly AKBParameterSource<string> Source1;
     public readonly AKBParameterSource<string> Source2;
     public readonly AKBResultSink<string> Sink1;
@@ -94,11 +96,20 @@ public class Test3002DataBlock {
 
     public int Index;
 
-    public Test3002DataBlock(string name) {
+    
+    public Test3002DataBlock(string name):base(name) {
         this.Sink1 = new AKBResultSink<string>($"{name}.Sink1");
         this.Sink2 = new AKBResultSink<string>($"{name}.Sink2");
-        this.Source1 = new AKBParameterSource<string>(this.HandleSource1ValueAsync, this.Sink1.NextError, this.Sink1.NextDone, $"{name}.Source1");
-        this.Source2 = new AKBParameterSource<string>(this.HandleSource2ValueAsync, this.Sink2.NextError, this.Sink2.NextDone, $"{name}.Source2");
+        this.Source1 = new AKBParameterSource<string>(
+            onValue:this.HandleSource1ValueAsync, 
+            onError:this.Sink1.NextError, 
+            onDone:this.Sink1.NextDone, 
+            name:$"{name}.Source1");
+        this.Source2 = new AKBParameterSource<string>(
+            onValue: this.HandleSource2ValueAsync,
+            onError: this.Sink2.NextError,
+            onDone: this.Sink2.NextDone,
+            name: $"{name}.Source2");
     }
 
     public async Task HandleSource1ValueAsync(string value, AKBExecutionContext context, CancellationToken cancellation) {
@@ -110,6 +121,7 @@ public class Test3002DataBlock {
         var index = this.Index++;
         await this.Sink2.NextValue($"{value}{index}", context, cancellation).ConfigureAwait(false);
     }
+
 }
 
 [Injectio.Attributes.RegisterScoped]
@@ -121,7 +133,11 @@ public class Test3003DataBlock {
     [Microsoft.Extensions.DependencyInjection.ActivatorUtilitiesConstructor]
     public Test3003DataBlock(string name) {
         this.Sink = new AKBResultSink<string>($"{name}.Sink");
-        this.Source = new AKBParameterSource<string>(this.HandleValueAsync, this.HandleErrorAsync, this.HandleDoneAsync, $"{name}.{nameof(this.Source)}");
+        this.Source = new AKBParameterSource<string>(
+            onValue: this.HandleValueAsync,
+            onError: this.HandleErrorAsync,
+            onDone: this.HandleDoneAsync,
+            name: $"{name}.{nameof(this.Source)}");
     }
 
     private async Task HandleValueAsync(string value, AKBExecutionContext context, CancellationToken cancellation) {
@@ -139,4 +155,3 @@ public class Test3003DataBlock {
         await Task.Delay(10, cancellation);
     }
 }
-

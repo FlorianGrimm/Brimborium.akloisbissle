@@ -9,8 +9,7 @@ public class AKBValue<T>
     private readonly Func<T, AKBExecutionContext, CancellationToken, Task>? _OnValue;
     private readonly Func<Exception, AKBExecutionContext, CancellationToken, Task>? _OnError;
     private readonly Func<bool, AKBExecutionContext, CancellationToken, Task>? _OnDone;
-    private T _Value = default!;
-    private bool _HasValue = false;
+    private AKBOptionalValue<T> _Value = new();
 
     public AKBValue(
         string name,
@@ -30,8 +29,7 @@ public class AKBValue<T>
     /// </summary>
     /// <param name="value"></param>
     public void SetValue(T value) {
-        this._Value = value;
-        this._HasValue = true;
+        this._Value.SetValue(value);
     }
 
     /// <inheritdoc />
@@ -60,6 +58,7 @@ public class AKBValue<T>
             await onChanged(value, executionContext, cancellation).ConfigureAwait(false);
         }
         if (this._OnValue is { } onValue) {
+            this._Value.SetValue(value);
             await onValue(value, executionContext, cancellation).ConfigureAwait(false);
         } else {
             await this.WriteValue(value, executionContext, cancellation).ConfigureAwait(false);
@@ -78,6 +77,7 @@ public class AKBValue<T>
     /// <inheritdoc />
     public async Task ProcessDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._OnDone is { } onDone) {
+            this._Value.SetDone();
             await onDone(force, executionContext, cancellation).ConfigureAwait(false);
         } else {
             await this.WriteDone(force, executionContext, cancellation).ConfigureAwait(false);
@@ -97,4 +97,23 @@ public class AKBValue<T>
 
     /// <inheritdoc />
     public bool GetParameterSourceIsConnected() => AKBConnection<T>.GetIsConnected(ref this._Connection);
+
+    /// <summary>
+    /// Attempts to retrieve the value.
+    /// </summary>
+    /// <param name="value">When this method returns, contains the retrieved value if it was available.</param>
+    /// <returns><see langword="true"/> if a value is available; otherwise, <see langword="false"/>.</returns>
+    public bool TryGetValue(out T value) => this._Value.TryGetValue(out value);
+
+    /// <summary>
+    /// Gets the current optional value.
+    /// </summary>
+    /// <returns>The current optional value.</returns>
+    public AKBOptionalValue<T> GetValue() => this._Value;
+
+    /// <summary>
+    /// Gets a task that represents the completion of the value.
+    /// </summary>
+    /// <returns>A task that produces the optional value.</returns>
+    public Task<AKBOptionalValue<T>> GetTaskDone() => this._Value.GetTaskDone();
 }

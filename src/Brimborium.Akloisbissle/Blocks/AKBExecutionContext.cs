@@ -1,16 +1,4 @@
 ﻿namespace Brimborium.Akloisbissle.Blocks;
-
-/// <summary>
-/// Handles input, error and termination
-/// </summary>
-/// <typeparam name="T"></typeparam>
-public interface IAKBConnectionPoint {
-    /// <summary>
-    /// Get the name
-    /// </summary>
-    /// <returns>the name.</returns>
-    string GetName();
-}
 /*
 /// <summary>
 /// Provides the execution context for all operations.
@@ -50,45 +38,57 @@ public interface IAKBExecutionContext {
 
 public class AKBExecutionContext {
     private readonly IAKBLogger[]? _ListLogger;
+    private readonly TimeProvider _TimeProvider;
     private readonly string _ExecutionContextId;
 
 
     public AKBExecutionContext(
-        IEnumerable<IAKBLogger>? listLogger
+        IEnumerable<IAKBLogger>? listLogger = default,
+        System.TimeProvider? timeProvider = default
         ) {
         this._ListLogger = listLogger?.ToArray() ?? Array.Empty<IAKBLogger>();
+        this._TimeProvider = timeProvider ?? System.TimeProvider.System;
         this._ExecutionContextId = Guid.NewGuid().ToString();
+        this.StartTime = DateTimeOffset.UnixEpoch;
+        this.LastProcessValueTime = DateTimeOffset.UnixEpoch;
     }
 
-    public DateTimeOffset? StartTime { get; set; }
-    public DateTimeOffset? LastProcessValueTime { get; set; }
+    public AKBCollectionDisposable CollectionDisposable = new();
+
+    public DateTimeOffset StartTime { get; set; }
+
+    public DateTimeOffset LastProcessValueTime { get; set; }
 
     /// <inheritdoc />
     public string ExecutionContextId => this._ExecutionContextId;
 
     /// <inheritdoc />
     public async Task LogProcessValue<T>(T value, IAKBConnectionPoint connectionPoint) {
-        if (this._ListLogger is { } listlogger) {
+        if (this._ListLogger is { Length: > 0 } listlogger) {
+            var at = this._TimeProvider.GetUtcNow();
             foreach (var logger in listlogger) {
-                await logger.LogProcessValue(value, connectionPoint, this._ExecutionContextId).ConfigureAwait(false);
+                await logger.LogProcessValue(at, value, connectionPoint, this._ExecutionContextId).ConfigureAwait(false);
             }
         }
     }
 
     /// <inheritdoc />
     public async Task LogProcessError(Exception error, IAKBConnectionPoint connectionPoint) {
-        if (this._ListLogger is { } listlogger) {
+        if (this._ListLogger is { Length: > 0 } listlogger) {
+            var at = this._TimeProvider.GetUtcNow();
             foreach (var logger in listlogger) {
-                await logger.LogProcessError(error, connectionPoint, this._ExecutionContextId).ConfigureAwait(false);
+                // TODO: pass now to logger.LogProcessError as at
+                await logger.LogProcessError(at, error, connectionPoint, this._ExecutionContextId).ConfigureAwait(false);
             }
         }
     }
 
     /// <inheritdoc />
     public async Task LogProcessDone(bool force, IAKBConnectionPoint connectionPoint) {
-        if (this._ListLogger is { } listlogger) {
+        if (this._ListLogger is { Length: > 0 } listlogger) {
+            var at = this._TimeProvider.GetUtcNow();
             foreach (var logger in listlogger) {
-                await logger.LogProcessDone(force, connectionPoint, this._ExecutionContextId).ConfigureAwait(false);
+                await logger.LogProcessDone(at, force, connectionPoint, this._ExecutionContextId).ConfigureAwait(false);
             }
         }
     }
