@@ -1,7 +1,7 @@
 ﻿namespace Brimborium.Akloisbissle.Blocks;
 
 public class AKBValue<T>
-    : AKBBaseResultSink<T>
+    : AKBBaseConnectionPoint<T>
     , IAKBResultSink<T>
     , IAKBParameterSource<T>
     , IAKBResultSinkNext<T> {

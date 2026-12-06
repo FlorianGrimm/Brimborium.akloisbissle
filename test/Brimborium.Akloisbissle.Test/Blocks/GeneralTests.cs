@@ -1,9 +1,4 @@
-﻿using Brimborium.Akloisbissle.Blocks;
-using Brimborium.Akloisbissle.Services;
-
-using System.Runtime.CompilerServices;
-
-namespace Brimborium.Akloisbissle.Blocks;
+﻿namespace Brimborium.Akloisbissle.Blocks;
 
 public class GeneralTests {
     [Test]
@@ -68,15 +63,24 @@ public class Test3001LogicService {
 
             var actual = string.Join(";", logItems.Select(i => $"{i.Kind},{i.ConnectionPoint},{i.Value}"));
             await Assert.That(actual).IsEqualTo(
-                "ProcessValue,parameter,Test;" +
+                "ProcessValue,parameter,Test;"+
+                "ProcessValue,test3002DataBlock.Source1,Test;" +
                 "ProcessValue,test3002DataBlock.Sink1,Test0;" +
+                "ProcessValue,test3003DataBlock.Source,Test0;" +
                 "ProcessValue,test3003DataBlock.Sink,Test0!;" +
+                "ProcessValue,resultSinkList,Test0!;" +
+                "ProcessValue,test3002DataBlock.Source2,Test;" +
                 "ProcessValue,test3002DataBlock.Sink2,Test1;" +
+                "ProcessValue,test3003DataBlock.Source,Test1;" +
                 "ProcessValue,test3003DataBlock.Sink,Test1!;" +
+                "ProcessValue,resultSinkList,Test1!;" +
                 "ProcessDone,parameter,;" +
+                "ProcessDone,test3002DataBlock.Source1,;" +
                 "ProcessDone,test3002DataBlock.Sink1,;" +
+                "ProcessDone,test3003DataBlock.Source,;" +
                 "ProcessDone,test3003DataBlock.Sink,;" +
                 "ProcessDone,resultSinkList,;" +
+                "ProcessDone,test3002DataBlock.Source2,;" +
                 "ProcessDone,test3002DataBlock.Sink2,"
                 );
 

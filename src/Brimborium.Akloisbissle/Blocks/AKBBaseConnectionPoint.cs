@@ -5,7 +5,7 @@
 /// </summary>
 /// <typeparam name="T"></typeparam>
 [DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
-public class AKBBaseResultSink<T> : IAKBConnectionPoint {
+public abstract class AKBBaseConnectionPoint<T> : IAKBConnectionPoint {
     protected readonly string Name;
     protected bool IsDone;
 
@@ -13,7 +13,7 @@ public class AKBBaseResultSink<T> : IAKBConnectionPoint {
     /// Initializes a new instance of the AKBBaseResultSink class.
     /// </summary>
     /// <param name="name">The name of the result sink.</param>
-    public AKBBaseResultSink(string name) : base() {
+    public AKBBaseConnectionPoint(string name) : base() {
         this.Name = name;
     }
 

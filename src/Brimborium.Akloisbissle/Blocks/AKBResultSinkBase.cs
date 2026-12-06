@@ -6,7 +6,7 @@
 /// <remarks>Derived types implement value processing. Errors are collected and completion is tracked by the sink.</remarks>
 /// <typeparam name="T">The type of values processed by the result sink.</typeparam>
 public abstract class AKBResultSinkBase<T>
-    : AKBBaseResultSink<T>
+    : AKBBaseConnectionPoint<T>
     , IAKBParameterSource<T>
     , IAKBResultSink<T>
     , IAKBResultSinkNext<T> {
@@ -70,7 +70,7 @@ public abstract class AKBResultSinkBase<T>
     private List<Exception>? _ListException;
 
     protected void AddException(Exception error) {
-        (this._ListException = new List<Exception>()).Add(error);
+        (this._ListException ??= new List<Exception>()).Add(error);
     }
 
     public bool TryGetError([MaybeNullWhen(false)] out List<Exception> value) {

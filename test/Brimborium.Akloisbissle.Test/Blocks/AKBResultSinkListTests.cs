@@ -34,4 +34,22 @@ public class AKBResultSinkListTests {
             await Assert.That(result.TryGetError(out _)).IsFalse();
         }
     }
+
+    [Test]
+    public async Task ProcessErrorCollectsMultipleErrors() {
+        AKBResultSinkList<int> result = new(name: nameof(result));
+        AKBLoggerToList akbLogger = new();
+        AKBExecutionContext executionContext = new([akbLogger]);
+        InvalidOperationException firstError = new("first");
+        ArgumentException secondError = new("second");
+
+        await result.ProcessError(firstError, executionContext, CancellationToken.None);
+        await result.ProcessError(secondError, executionContext, CancellationToken.None);
+
+        await Assert.That(result.TryGetError(out var errors)).IsTrue();
+        await Assert.That(errors ?? throw new NullReferenceException("errors is null")).Count().IsEqualTo(2);
+        await Assert.That(errors[0]).IsSameReferenceAs(firstError);
+        await Assert.That(errors[1]).IsSameReferenceAs(secondError);
+        await Assert.That(akbLogger.GetItems()).Count().IsEqualTo(2);
+    }
 }

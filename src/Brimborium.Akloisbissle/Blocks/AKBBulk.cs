@@ -1,6 +1,6 @@
 ﻿namespace Brimborium.Akloisbissle;
 
-public sealed class AKBBulkOptions {
+public sealed class AKBBulkOptions: AKBBaseOptions {
     public bool IsEnabled { get; set; } = true;
     public int ChannelSize { get; set; } = -1;
     public int MaxBufferSize { get; set; } = -1;
@@ -8,9 +8,7 @@ public sealed class AKBBulkOptions {
 }
 
 public sealed class AKBBulk<T>
-    : AKBBaseResultSink<List<T>>
-    , IAKBParameterSource<T>
-    , IAKBResultSink<List<T>>
+    : AKBBaseSourceSink<T, List<T>>
     , IDisposable {
     private readonly CancellationTokenSource _CancellationTokenSource = new();
     private readonly Channel<AKBBulkItem<T>> _Channel;
@@ -19,15 +17,11 @@ public sealed class AKBBulk<T>
     private readonly ChannelWriter<AKBBulkItem<T>> _ChannelWriter;
 
     public readonly AKBResultSinkLast<bool> IsEnabled;
-    public AKBBulk(
-        string name
-        ) : this(default, default, name) {
-    }
-
+  
     public AKBBulk(
         Channel<AKBBulkItem<T>>? channel,
         AKBBulkOptions? options,
-        string name) : base(name) {
+        string name) : base(default, name) {
         options ??= new();
         this._Channel = channel ?? CreateChannel(options.ChannelSize);
         this._MaxBufferSize = options.MaxBufferSize;
@@ -44,33 +38,8 @@ public sealed class AKBBulk<T>
         }
     }
 
-    private AKBConnection<T>? _Connection;
-
     /// <inheritdoc />
-    public void OnConnected(AKBConnection<T> connection) {
-        AKBConnection<T>.HandleOnConnected(ref this._Connection, connection);
-    }
-
-    /// <inheritdoc />
-    public void OnDisconnected(AKBConnection<T> connection) {
-        AKBConnection<T>.HandleOnDisconnected(ref this._Connection, connection);
-    }
-
-    /// <inheritdoc />
-    public IDisposable ConnectTo(IAKBParameterSource<List<T>> nextParameterSource)
-        => this.HandleConnectTo(new AKBConnection<List<T>>(this, nextParameterSource));
-
-    /// <inheritdoc />
-    public bool GetResultSinkIsConnected() => this.HandleGetIsConnected();
-
-    /// <inheritdoc />
-    public bool GetParameterSourceIsConnected() => AKBConnection<T>.GetIsConnected(ref this._Connection);
-
-    /// <inheritdoc />
-    public bool GetIsDone() => this.IsDone;
-
-    /// <inheritdoc />
-    public async Task ProcessValue(T value, AKBExecutionContext executionContext, CancellationToken cancellation) {
+    protected override async Task ProcessValueInner(T value, AKBExecutionContext executionContext, CancellationToken cancellation) {
         await this._ChannelWriter.WriteAsync(new AKBBulkItem<T>(value, executionContext, cancellation), cancellation).ConfigureAwait(false);
 
         if (!this._IsExecuteLoopRunning) {
@@ -84,11 +53,7 @@ public sealed class AKBBulk<T>
     }
 
     /// <inheritdoc />
-    public Task ProcessError(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation)
-        => this.WriteError(error, executionContext, cancellation);
-
-    /// <inheritdoc />
-    public async Task ProcessDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
+    protected override async Task ProcessDoneInner(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this.IsDone) {
             // already done
         } else {

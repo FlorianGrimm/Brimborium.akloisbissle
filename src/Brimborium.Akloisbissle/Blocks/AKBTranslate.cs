@@ -1,10 +1,12 @@
 ﻿namespace Brimborium.Akloisbissle.Blocks;
 
-public class AKBTranslate<TIn, TOut>
-    : AKBBaseResultSink<TOut>
-    , IAKBResultSink<TOut>
-    , IAKBResultSinkNext<TOut>
-    , IAKBParameterSource<TIn> {
+/// <summary>
+/// Transforms values, errors, and completion signals between input and output types.
+/// </summary>
+/// <typeparam name="TIn">The input value type.</typeparam>
+/// <typeparam name="TOut">The output value type.</typeparam>
+public sealed class AKBTranslate<TIn, TOut>
+    : AKBBaseSourceSinkNext<TIn, TOut> {
     private readonly Func<TIn, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task> _TranslateValue;
     private readonly Func<Exception, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? _TranslateError;
     private readonly Func<bool, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? _TranslateDone;
@@ -14,70 +16,40 @@ public class AKBTranslate<TIn, TOut>
         Func<Exception, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateError,
         Func<bool, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateDone,
         string name
-        ) : base(name) {
+        ) : base(default, name) {
         this._TranslateValue = translateValue;
         this._TranslateError = translateError;
         this._TranslateDone = translateDone;
     }
 
-    IDisposable IAKBResultSink<TOut>.ConnectTo(IAKBParameterSource<TOut> nextParameterSource)
-        => this.HandleConnectTo(new AKBConnection<TOut>(this, nextParameterSource));
-
-    bool IAKBResultSink<TOut>.GetResultSinkIsConnected() => this.HandleGetIsConnected();
-
-
-    bool IAKBParameterSource<TIn>.GetIsDone() => this.IsDone;
-
-    private AKBConnection<TIn>? _Connection;
-
-    void IAKBParameterSource<TIn>.OnConnected(AKBConnection<TIn> connection) => AKBConnection<TIn>.HandleOnConnected(ref this._Connection, connection);
-
-    void IAKBParameterSource<TIn>.OnDisconnected(AKBConnection<TIn> connection) => AKBConnection<TIn>.HandleOnDisconnected(ref this._Connection, connection);
-
-    bool IAKBParameterSource<TIn>.GetParameterSourceIsConnected() => AKBConnection<TIn>.GetIsConnected(ref this._Connection);
-
-    async Task IAKBParameterSourceProcess<TIn>.ProcessValue(TIn value, AKBExecutionContext executionContext, CancellationToken cancellation) {
+    protected override async Task ProcessValueInner(TIn value, AKBExecutionContext executionContext, CancellationToken cancellation) {
         try {
             await executionContext.LogProcessValue(value, this).ConfigureAwait(false);
-            await this._TranslateValue(value, this, executionContext, cancellation);
+            await this._TranslateValue(value, this, executionContext, cancellation).ConfigureAwait(false);
         } catch (Exception error) {
-            await ((IAKBParameterSourceProcess<TIn>)this).ProcessError(error, executionContext, cancellation);
+            await this.ProcessError(error, executionContext, cancellation).ConfigureAwait(false);
         }
     }
 
-    async Task IAKBParameterSourceProcess<TIn>.ProcessError(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
+    protected override async Task ProcessErrorInner(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._TranslateError != null) {
             await executionContext.LogProcessError(error, this).ConfigureAwait(false);
-            await this._TranslateError(error, this, executionContext, cancellation);
+            await this._TranslateError(error, this, executionContext, cancellation).ConfigureAwait(false);
         } else {
-            await base.WriteError(error, executionContext, cancellation);
+            await base.WriteError(error, executionContext, cancellation).ConfigureAwait(false);
         }
     }
 
-    async Task IAKBParameterSourceProcess<TIn>.ProcessDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
+    protected override async Task ProcessDoneInner(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._TranslateDone is { } translateDone) {
             try {
                 await executionContext.LogProcessDone(force, this).ConfigureAwait(false);
-                await translateDone(force, this, executionContext, cancellation);
+                await translateDone(force, this, executionContext, cancellation).ConfigureAwait(false);
             } catch (System.Exception error) {
-                await ((IAKBParameterSourceProcess<TIn>)this).ProcessError(error, executionContext, cancellation);
+                await this.ProcessError(error, executionContext, cancellation).ConfigureAwait(false);
             }
         } else {
-            await base.WriteDone(force, executionContext, cancellation);
+            await base.WriteDone(force, executionContext, cancellation).ConfigureAwait(false);
         }
     }
-
-
-    /// <inheritdoc/>
-    public Task NextValue(TOut value, AKBExecutionContext executionContext, CancellationToken cancellation)
-        => base.WriteValue(value, executionContext, cancellation);
-
-    /// <Writes an error to the execution context.The exception to write.The execution context for the error.A token that cancels the operation.A task that represents the asynchronous write operation.
-    public Task NextError(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation)
-        => base.WriteError(error, executionContext, cancellation);
-
-    /// <inheritdoc/>
-    public Task NextDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation)
-        => base.WriteDone(force, executionContext, cancellation);
-
 }
