@@ -16,32 +16,37 @@ public static class AKBResultSinkExtension {
         }
 
         public IAKBResultSink<TOut> Translate<TOut>(
-            Func<T /*value*/, IAKBResultSinkNext<TOut> /*nextSource*/, AKBExecutionContext /* executionContext */, CancellationToken /* cancellation */, Task> translateValue,
-            Func<Exception, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateError,
-            Func<bool, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateDone,
             string name,
-            AKBCollectionDisposable collectionDisposable) {
+            AKBCollectionDisposable collectionDisposable,
+            Func<T /*value*/, IAKBResultSinkNext<TOut> /*nextSource*/, AKBExecutionContext /* executionContext */, CancellationToken /* cancellation */, Task> translateValue,
+            Func<Exception, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateError = default,
+            Func<bool, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateDone = default,
+            AKBBaseOptions? options = default
+            ) {
             var akbTranslate = new AKBTranslate<T, TOut>(
+                name,
                 translateValue,
                 translateError,
                 translateDone,
-                name);
+                options);
             sink.ConnectTo(akbTranslate, collectionDisposable);
             return akbTranslate;
         }
 
         public void Translate<TOut>(
-            IAKBParameterSource<TOut> nextSource, 
-            Func<T /*value*/, IAKBResultSinkNext<TOut> /*nextSource*/, AKBExecutionContext /* executionContext */, CancellationToken /* cancellation */, Task> translateValue,
-            Func<Exception, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateError,
-            Func<bool, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateDone,
             string name,
-            AKBCollectionDisposable collectionDisposable) {
+            AKBCollectionDisposable collectionDisposable,
+            IAKBParameterSource<TOut> nextSource,
+            Func<T /*value*/, IAKBResultSinkNext<TOut> /*nextSource*/, AKBExecutionContext /* executionContext */, CancellationToken /* cancellation */, Task> translateValue,
+            Func<Exception, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateError = default,
+            Func<bool, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateDone = default,
+            AKBBaseOptions? options = default) {
             var akbTranslate = new AKBTranslate<T, TOut>(
+                name,
                 translateValue,
                 translateError,
                 translateDone,
-                name);
+                options);
             sink.ConnectTo(akbTranslate, collectionDisposable);
             akbTranslate.ConnectTo(nextSource, collectionDisposable);
         }

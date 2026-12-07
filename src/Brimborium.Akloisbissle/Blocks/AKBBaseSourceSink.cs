@@ -12,16 +12,20 @@ public abstract class AKBBaseSourceSink<TIn, TOut>
     , IAKBParameterSource<TIn> {
     protected readonly SemaphoreSlim _ExecuteLock;
     protected readonly int _ExecuteLockCount;
+    private readonly SemaphoreSlim _ExclusiveValueLock = new(1, 1);
+    private readonly bool _ErrorAlsoDone;
 
     /// <summary>
     /// Gets or sets the connection used by the source or sink.
     /// </summary>
     protected AKBConnection<TIn>? _Connection;
 
-    public AKBBaseSourceSink(AKBBaseOptions? options, string name) : base(name) {
-        (this._ExecuteLockCount, this._ExecuteLock) = AKBBaseOptions.CreateExecuteLock(options);
+    protected AKBBaseSourceSink(
+        string name,
+        AKBBaseOptions? options = default
+        ) : base(name) {
+        (this._ErrorAlsoDone, this._ExecuteLockCount, this._ExecuteLock) = AKBBaseOptions.ExtractValues(options);
     }
-
 
     /// <inheritdoc />
     public bool GetIsDone() => this.IsDone;
@@ -37,11 +41,21 @@ public abstract class AKBBaseSourceSink<TIn, TOut>
 
     /// <inheritdoc />
     public virtual async Task ProcessValue(TIn value, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        await this._ExecuteLock.WaitAsync(cancellation).ConfigureAwait(false);
+        cancellation.ThrowIfCancellationRequested();
+
+        Exception? failure = null;
         try {
-            await this.ProcessValueInner(value, executionContext, cancellation).ConfigureAwait(false);
+            await this._ExecuteLock.WaitAsync(cancellation).ConfigureAwait(false);
+            try {
+                await this.ProcessValueInner(value, executionContext, cancellation).ConfigureAwait(false);
+            } catch (Exception error) {
+                failure = error;
+            }
         } finally {
             this._ExecuteLock.Release();
+        }
+        if (failure is { }) {
+            await this.ProcessError(failure, executionContext, cancellation).ConfigureAwait(false);
         }
     }
 
@@ -49,11 +63,15 @@ public abstract class AKBBaseSourceSink<TIn, TOut>
 
     /// <inheritdoc />
     public virtual async Task ProcessError(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
+        cancellation.ThrowIfCancellationRequested();
         await this._ExecuteLock.WaitAsync(cancellation).ConfigureAwait(false);
         try {
-            await this.ProcessErrorInner(error, executionContext, cancellation).ConfigureAwait(false);
+            await this.ProcessErrorInner(error, executionContext, cancellation);
         } finally {
             this._ExecuteLock.Release();
+        }
+        if ((this._ErrorAlsoDone) || (error is AKBStopException)) {
+            await this.ProcessDone(force: true, executionContext, cancellation).ConfigureAwait(false);
         }
     }
 
@@ -62,16 +80,7 @@ public abstract class AKBBaseSourceSink<TIn, TOut>
 
     /// <inheritdoc />
     public virtual async Task ProcessDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        for (int i = 0; i < this._ExecuteLockCount; i++) {
-            await this._ExecuteLock.WaitAsync(cancellation).ConfigureAwait(false);
-        }
-        try {
-            await this.ProcessDoneInner(force, executionContext, cancellation).ConfigureAwait(false);
-        } finally {
-            for (int i = 0; i < this._ExecuteLockCount; i++) {
-                this._ExecuteLock.Release();
-            }
-        }
+        await this.ProcessDoneInner(force, executionContext, CancellationToken.None).ConfigureAwait(false);
     }
 
     protected virtual Task ProcessDoneInner(bool force, AKBExecutionContext executionContext, CancellationToken cancellation)

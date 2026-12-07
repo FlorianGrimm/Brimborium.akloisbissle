@@ -5,13 +5,12 @@ public class AKBBulkTests {
     public async Task EmitsFullAndPartialBatchesAtCompletion() {
         using AKBCollectionDisposable collectionDisposable = new();
         using AKBBulk<int> bulk = new(
-            default,
-            new AKBBulkOptions { ChannelSize = -1, MaxBufferSize = 2 },
-            "bulk");
+            name: "bulk",
+            options: new AKBBulkOptions { ChannelSize = -1, MaxBufferSize = 2 }
+            );
         AKBResultSinkList<List<int>> sink = new("batches");
         AKBLoggerToList akbLogger = new();
         AKBExecutionContext executionContext = new([akbLogger]);
-
 
         bulk.ConnectTo(sink, collectionDisposable);
 
@@ -33,9 +32,8 @@ public class AKBBulkTests {
     public async Task UnboundedBulkEmitsOneBatchAtCompletion() {
         using AKBCollectionDisposable collectionDisposable = new();
         using AKBBulk<int> bulk = new(
-            default,
-            new AKBBulkOptions { ChannelSize = -1, MaxBufferSize = -1 },
-            "bulk");
+            name: "bulk",
+            options: new AKBBulkOptions { ChannelSize = -1, MaxBufferSize = -1 });
         AKBResultSinkList<List<int>> sink = new("batches");
         AKBLoggerToList akbLogger = new();
         AKBExecutionContext executionContext = new([akbLogger]);
@@ -58,9 +56,8 @@ public class AKBBulkTests {
     public async Task ProcessErrorPropagatesToConnectedSink() {
         using AKBCollectionDisposable collectionDisposable = new();
         using AKBBulk<int> bulk = new(
-            default,
-            new AKBBulkOptions { ChannelSize = -1, MaxBufferSize = 2 },
-            "bulk");
+            name: "bulk",
+            options: new AKBBulkOptions { ChannelSize = -1, MaxBufferSize = 2 });
         AKBResultSinkList<List<int>> sink = new("batches");
         AKBLoggerToList akbLogger = new();
         AKBExecutionContext executionContext = new([akbLogger]);

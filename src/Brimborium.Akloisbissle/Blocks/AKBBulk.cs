@@ -1,6 +1,6 @@
 ﻿namespace Brimborium.Akloisbissle;
 
-public sealed class AKBBulkOptions: AKBBaseOptions {
+public sealed class AKBBulkOptions : AKBBaseOptions {
     public bool IsEnabled { get; set; } = true;
     public int ChannelSize { get; set; } = -1;
     public int MaxBufferSize { get; set; } = -1;
@@ -17,11 +17,12 @@ public sealed class AKBBulk<T>
     private readonly ChannelWriter<AKBBulkItem<T>> _ChannelWriter;
 
     public readonly AKBResultSinkLast<bool> IsEnabled;
-  
+
     public AKBBulk(
-        Channel<AKBBulkItem<T>>? channel,
-        AKBBulkOptions? options,
-        string name) : base(default, name) {
+        string name,
+        AKBBulkOptions? options = default,
+        Channel<AKBBulkItem<T>>? channel = default
+        ) : base(name, options) {
         options ??= new();
         this._Channel = channel ?? CreateChannel(options.ChannelSize);
         this._MaxBufferSize = options.MaxBufferSize;

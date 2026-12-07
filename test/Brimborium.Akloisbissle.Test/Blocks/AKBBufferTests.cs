@@ -35,7 +35,7 @@ public class AKBBufferLogic001 {
             AKBLoggerToList akbLogger = new();
             AKBExecutionContext executionContext = new([akbLogger]);
             AKBValue<int> parameter = new(nameof(parameter));
-            AKBBuffer<int> buffer = new(default, default, nameof(buffer));
+            AKBBuffer<int> buffer = new(nameof(buffer));
             collectionDisposable.Add(buffer);
             AKBResultSinkList<int> resultSinkList = new(nameof(resultSinkList));
             collectionDisposable.ConnectTo(parameter, buffer);

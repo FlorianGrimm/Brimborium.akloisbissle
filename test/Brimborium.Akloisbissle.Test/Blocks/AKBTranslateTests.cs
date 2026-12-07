@@ -11,14 +11,12 @@ public class AKBTranslateTests {
         AKBResultSinkList<int> sink = new(name: "batches");
         {
             parameter.Translate(
+                name: "*10",
                 nextSource: sink,
+                collectionDisposable: collectionDisposable,
                 translateValue: static async (value, next, executionContext, cancellation) => {
                     await next.NextValue(value * 10, executionContext, cancellation);
-                },
-                translateError: default,
-                translateDone: default,
-                name: "*10",
-                collectionDisposable);
+                });
         }
 
         {

@@ -13,9 +13,11 @@ public sealed class AKBBuffer<T>
     private readonly int _CancelDelayMS;
     private readonly ChannelWriter<AKBBufferItem<T>> _ChannelWriter;
 
-    public AKBBuffer(Channel<AKBBufferItem<T>>? channel,
-        AKBBufferOptions? options,
-        string name) : base(default, name) {
+    public AKBBuffer(
+        string name,
+        AKBBufferOptions? options = default,
+        Channel<AKBBufferItem<T>>? channel = default
+        ) : base(name, options) {
         options ??= new();
         this._Channel = channel ?? CreateChannel(options.ChannelSize);
         this._CancelDelayMS = options.CancelDelayMS;
