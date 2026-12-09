@@ -6,10 +6,10 @@
 /// <remarks>Derived types implement value processing. Errors are collected and completion is tracked by the sink.</remarks>
 /// <typeparam name="T">The type of values processed by the result sink.</typeparam>
 public abstract class AKBResultSinkBase<T>
-    : AKBBaseConnectionPoint<T>
+    : AKBBaseNextConnectionPoint<T>
     , IAKBParameterSource<T>
     , IAKBResultSink<T>
-    , IAKBResultSinkNext<T> {
+    , IAKBNextBlock<T> {
     protected AKBConnection<T>? _Connection;
     protected readonly Func<T, Task>? _OnChanged;
 

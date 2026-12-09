@@ -95,4 +95,4 @@ public sealed class AKBBuffer<T>
     }
 }
 
-public sealed record AKBBufferItem<T>(T Value, AKBExecutionContext ExecutionContext, CancellationToken Cancellation);
+public record struct AKBBufferItem<T>(T Value, AKBExecutionContext ExecutionContext, CancellationToken Cancellation);

@@ -1,4 +1,4 @@
-﻿namespace Brimborium.Akloisbissle.Services;
+﻿namespace Brimborium.Akloisbissle.Utility;
 
 public sealed class AKBCollectionDisposable : IDisposable {
     private readonly List<IDisposable> _Disposables = new();

@@ -4,25 +4,15 @@
 /// Implements a base class for result sinks that can process values, errors, and completion signals, and manage connections to next parameter sources.
 /// </summary>
 /// <typeparam name="T"></typeparam>
-[DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
-public abstract class AKBBaseConnectionPoint<T> : IAKBConnectionPoint {
-    protected readonly string Name;
+public abstract class AKBBaseNextConnectionPoint<T> : AKBBaseNamedConnectionPoint {
     protected bool IsDone;
 
     /// <summary>
     /// Initializes a new instance of the AKBBaseResultSink class.
     /// </summary>
     /// <param name="name">The name of the result sink.</param>
-    public AKBBaseConnectionPoint(string name) : base() {
-        this.Name = name;
+    public AKBBaseNextConnectionPoint(string name) : base(name) {
     }
-
-    /// <inheritdoc/>
-    public string GetName() => this.Name;
-
-    public override string ToString() => this.Name;
-
-    private string GetDebuggerDisplay() => this.Name;
 
     protected ImmutableList<AKBConnection<T>> ListNext = ImmutableList<AKBConnection<T>>.Empty;
 

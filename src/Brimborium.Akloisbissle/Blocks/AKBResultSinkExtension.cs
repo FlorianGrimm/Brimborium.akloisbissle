@@ -18,9 +18,9 @@ public static class AKBResultSinkExtension {
         public IAKBResultSink<TOut> Translate<TOut>(
             string name,
             AKBCollectionDisposable collectionDisposable,
-            Func<T /*value*/, IAKBResultSinkNext<TOut> /*nextSource*/, AKBExecutionContext /* executionContext */, CancellationToken /* cancellation */, Task> translateValue,
-            Func<Exception, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateError = default,
-            Func<bool, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateDone = default,
+            Func<T /*value*/, IAKBNextBlock<TOut> /*nextSource*/, AKBExecutionContext /* executionContext */, CancellationToken /* cancellation */, Task> translateValue,
+            Func<Exception, IAKBNextBlock<TOut>, AKBExecutionContext, CancellationToken, Task>? translateError = default,
+            Func<bool, IAKBNextBlock<TOut>, AKBExecutionContext, CancellationToken, Task>? translateDone = default,
             AKBBaseOptions? options = default
             ) {
             var akbTranslate = new AKBTranslate<T, TOut>(
@@ -37,9 +37,9 @@ public static class AKBResultSinkExtension {
             string name,
             AKBCollectionDisposable collectionDisposable,
             IAKBParameterSource<TOut> nextSource,
-            Func<T /*value*/, IAKBResultSinkNext<TOut> /*nextSource*/, AKBExecutionContext /* executionContext */, CancellationToken /* cancellation */, Task> translateValue,
-            Func<Exception, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateError = default,
-            Func<bool, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateDone = default,
+            Func<T /*value*/, IAKBNextBlock<TOut> /*nextSource*/, AKBExecutionContext /* executionContext */, CancellationToken /* cancellation */, Task> translateValue,
+            Func<Exception, IAKBNextBlock<TOut>, AKBExecutionContext, CancellationToken, Task>? translateError = default,
+            Func<bool, IAKBNextBlock<TOut>, AKBExecutionContext, CancellationToken, Task>? translateDone = default,
             AKBBaseOptions? options = default) {
             var akbTranslate = new AKBTranslate<T, TOut>(
                 name,

@@ -11,7 +11,7 @@
 public sealed class AKBConnection<T>(
         IAKBResultSink<T> resultSink,
         IAKBParameterSource<T> nextParameterSource
-    ) : IAKBParameterSourceProcess<T> {
+    ) : IAKBProcessBlock<T> {
     private readonly System.Threading.Lock _Lock = new();
     private readonly IAKBResultSink<T> _ResultSink = resultSink;
     private readonly IAKBParameterSource<T> _NextParameterSource = nextParameterSource;

@@ -1,8 +1,9 @@
 ﻿namespace Brimborium.Akloisbissle.Blocks;
 
 public sealed class AKBResultSink<T> 
-    : AKBBaseConnectionPoint<T>
-    , IAKBResultSink<T> {
+    : AKBBaseNextConnectionPoint<T>
+    , IAKBResultSink<T>
+    , IAKBNextBlock<T> {
     public AKBResultSink(string name) : base(name) { }
 
     /// <inheritdoc />

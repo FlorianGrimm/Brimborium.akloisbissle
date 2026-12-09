@@ -3,9 +3,13 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/Brimborium.Akloisbissle.SQLAlly/Brimborium.Akloisbissle.SQLAlly.csproj" />
+    <Project Path="src/Brimborium.Akloisbissle.SQLGeneration/Brimborium.Akloisbissle.SQLGeneration.csproj" />
     <Project Path="src/Brimborium.Akloisbissle/Brimborium.Akloisbissle.csproj" />
   </Folder>
   <Folder Name="/test/">
+    <Project Path="test/Brimborium.Akloisbissle.SQLAlly.Tests/Brimborium.Akloisbissle.SQLAlly.Tests.csproj" Id="36fe80c6-0faf-4d53-970e-b1a471827e4d" />
+    <Project Path="test/Brimborium.Akloisbissle.SQLTest/Brimborium.Akloisbissle.SQLTest.csproj" />
     <Project Path="test/Brimborium.Akloisbissle.Test/Brimborium.Akloisbissle.Test.csproj" />
   </Folder>
 </Solution>

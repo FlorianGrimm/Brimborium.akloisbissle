@@ -132,5 +132,5 @@ public sealed class AKBBulk<T>
     }
 }
 
-public sealed record AKBBulkItem<T>(T Value, AKBExecutionContext ExecutionContext, CancellationToken Cancellation);
+public record struct AKBBulkItem<T>(T Value, AKBExecutionContext ExecutionContext, CancellationToken Cancellation);
 

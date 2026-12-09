@@ -7,15 +7,15 @@
 /// <typeparam name="TOut">The output value type.</typeparam>
 public sealed class AKBTranslate<TIn, TOut>
     : AKBBaseSourceSinkNext<TIn, TOut> {
-    private readonly Func<TIn, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task> _TranslateValue;
-    private readonly Func<Exception, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? _TranslateError;
-    private readonly Func<bool, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? _TranslateDone;
+    private readonly Func<TIn, IAKBNextBlock<TOut>, AKBExecutionContext, CancellationToken, Task> _TranslateValue;
+    private readonly Func<Exception, IAKBNextBlock<TOut>, AKBExecutionContext, CancellationToken, Task>? _TranslateError;
+    private readonly Func<bool, IAKBNextBlock<TOut>, AKBExecutionContext, CancellationToken, Task>? _TranslateDone;
 
     public AKBTranslate(
         string name,
-        Func<TIn, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task> translateValue,
-        Func<Exception, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateError = default,
-        Func<bool, IAKBResultSinkNext<TOut>, AKBExecutionContext, CancellationToken, Task>? translateDone = default,
+        Func<TIn, IAKBNextBlock<TOut>, AKBExecutionContext, CancellationToken, Task> translateValue,
+        Func<Exception, IAKBNextBlock<TOut>, AKBExecutionContext, CancellationToken, Task>? translateError = default,
+        Func<bool, IAKBNextBlock<TOut>, AKBExecutionContext, CancellationToken, Task>? translateDone = default,
         AKBBaseOptions? options = default
         ) : base(name, options) {
         this._TranslateValue = translateValue;

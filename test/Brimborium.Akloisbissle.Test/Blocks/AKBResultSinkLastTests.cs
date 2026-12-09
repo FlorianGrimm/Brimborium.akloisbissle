@@ -1,4 +1,6 @@
-﻿namespace Brimborium.Akloisbissle.Blocks;
+﻿using Brimborium.Akloisbissle.Utility;
+
+namespace Brimborium.Akloisbissle.Blocks;
 public class AKBResultSinkLastTests {
     [Test]
     public async Task AKBResultSinkLastTest001() {

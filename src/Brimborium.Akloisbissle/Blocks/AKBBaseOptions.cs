@@ -15,12 +15,13 @@ public class AKBBaseOptions {
     /// </summary>
     public bool ErrorAlsoDone { get; set; } = false;
 
-    public static (bool errorAlsoDone, int cnt, SemaphoreSlim executeLock) ExtractValues(
+    public static (bool errorAlsoDone, int cnt, SemaphoreSlim? executeLock) ExtractValues(
         AKBBaseOptions? options
         ) {
-        var value = options?.MaxDegreeOfParallelism ?? 1;
-        var cnt = (value <= 0) ? 1 : value;
+        var value = options?.MaxDegreeOfParallelism ?? 0;
+        var cnt = (value <= 0) ? 0 : value;
         var errorAlsoDone = options?.ErrorAlsoDone ?? false;
-        return (errorAlsoDone, cnt, executeLock: new SemaphoreSlim(cnt, cnt));
+        SemaphoreSlim? executeLock = (cnt > 0) ? new SemaphoreSlim(cnt, cnt) : null;
+        return (errorAlsoDone, cnt, executeLock: executeLock);
     }
 }

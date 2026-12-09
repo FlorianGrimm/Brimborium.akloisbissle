@@ -1,6 +1,6 @@
 ﻿namespace Brimborium.Akloisbissle.Blocks;
 
-public interface IAKBParameterSourceProcess<T> : IAKBConnectionPoint {
+public interface IAKBProcessBlock<T> : IAKBConnectionPoint {
     /// <summary>
     /// Process the value.
     /// </summary>
@@ -29,7 +29,7 @@ public interface IAKBParameterSourceProcess<T> : IAKBConnectionPoint {
     Task ProcessDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation);
 }
 
-public interface IAKBParameterSource<T> : IAKBConnectionPoint, IAKBParameterSourceProcess<T> {
+public interface IAKBParameterSource<T> : IAKBConnectionPoint, IAKBProcessBlock<T> {
     /// <summary>
     /// Information if is done.
     /// </summary>

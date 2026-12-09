@@ -7,7 +7,7 @@
 /// <typeparam name="TOut">The type of the output values.</typeparam>
 public abstract class AKBBaseSourceSinkNext<TIn, TOut>
     : AKBBaseSourceSink<TIn, TOut>
-    , IAKBResultSinkNext<TOut> {
+    , IAKBNextBlock<TOut> {
     public AKBBaseSourceSinkNext(
         string name,
         AKBBaseOptions? options = default
