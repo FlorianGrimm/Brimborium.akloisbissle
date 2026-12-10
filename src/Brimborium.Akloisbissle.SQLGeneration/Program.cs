@@ -41,10 +41,31 @@ public class Program {
             StringBuilder sql = new();
             var listMapColumn = tableInfomation.ListPKAndData
                 .Select(column => (column.Name == "Address")
-                        //? MapColumn.CreateSameName(column.Name)
                         ? MapColumn.Create2Field(column.Name.ToLower(), column.Name)
                         : MapColumn.CreateExpression($"('A' + IFNULL(({column.Name}, '') + 'O')", string.Empty, column.Name))
                 .ToList();
+            var mergeInfomation = MergeInfomation.Build(
+                tableInfomation: tableInfomation,
+                filterName: "Name",
+                listMapColumn: listMapColumn);
+            /*
+            SQLGenerator.GetSQLProcedureMerge(
+                mergeInfomation,
+                $"[dbo].[{tableName}Merge]",
+                $"[dbo].[TVP_{tableName}]",
+                true,
+                sql);
+            */
+            SQLGenerator.GetSQLProcedureMergeChanges(
+                mergeInfomation,
+                $"[dbo].[{tableName}Merge]",
+                $"[dbo].[TVP_{tableName}]",
+                $"[dbo].[{tableName}Audit]",
+                true,
+                sql);
+            
+            System.Console.Out.WriteLine(sql.ToString());
+            /*
             SQLGenerator.GetSQLProcedureMerge(
                 tableInfomation,
                 $"[dbo].[{tableName}Merge]",
@@ -53,7 +74,7 @@ public class Program {
                 listMapColumn,
                 true,
                 sql);
-            System.Console.Out.WriteLine(sql.ToString());
+            */
         }
 
         await Task.CompletedTask;

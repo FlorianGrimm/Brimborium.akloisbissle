@@ -14,6 +14,8 @@ global using global::Microsoft.Extensions.DependencyInjection;
 global using global::Microsoft.Extensions.Logging;
 global using global::Microsoft.Extensions.Options;
 
+global using global::Microsoft.SqlServer.Management.Smo;
+
 global using global::Brimborium.Akloisbissle;
 global using global::Brimborium.Akloisbissle.Blocks;
 global using global::Brimborium.Akloisbissle.Services;

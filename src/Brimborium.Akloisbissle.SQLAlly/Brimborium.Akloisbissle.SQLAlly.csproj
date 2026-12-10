@@ -11,4 +11,8 @@
     <PackageReference Include="Microsoft.Data.SqlClient" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Brimborium.Akloisbissle\Brimborium.Akloisbissle.csproj" />
+  </ItemGroup>
+
 </Project>
