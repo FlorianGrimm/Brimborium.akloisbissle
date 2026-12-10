@@ -3,42 +3,37 @@
 public readonly struct ValueDateOnly {
     public static ValueDateOnly Read(Microsoft.Data.SqlClient.SqlDataReader sqlDataReader, int ordinal) {
         if (sqlDataReader.IsDBNull(ordinal)) {
-            return new ValueDateOnly(true, 0);
+            throw new DBNullException("Value is null");
         } else {
             // unsure must be tested
             var value = sqlDataReader.GetDateTime(ordinal);
             DateOnly dateOnly = DateOnly.FromDateTime(value);
-            return new ValueDateOnly(false, dateOnly);
+            return new ValueDateOnly(dateOnly);
         }
     }
-    public readonly bool IsNull;
-    private readonly DateOnly _Value;
+    public bool IsNull => false;
+    public readonly DateOnly Value;
 
-    public ValueDateOnly(
-        bool isNull,
-        DateOnly value) {
-        this.IsNull = isNull;
-        this._Value = value;
+    public ValueDateOnly(DateOnly value) {
+        this.Value = value;
     }
+}
 
-    public DateOnly Value {
-        get {
-            if (this.IsNull) {
-                throw new DBNullException("Value is null");
-            } else {
-                return this._Value;
-            }
+public readonly struct ValueDateOnlyQ {
+    public static ValueDateOnlyQ Read(Microsoft.Data.SqlClient.SqlDataReader sqlDataReader, int ordinal) {
+        if (sqlDataReader.IsDBNull(ordinal)) {
+            return new ValueDateOnlyQ(default);
+        } else {
+            // unsure must be tested
+            var value = sqlDataReader.GetDateTime(ordinal);
+            DateOnly dateOnly = DateOnly.FromDateTime(value);
+            return new ValueDateOnlyQ(dateOnly);
         }
     }
+    public bool IsNull => !this.Value.HasValue;
+    public readonly DateOnly? Value;
 
-    public DateOnly? ValueQ {
-        get {
-            if (this.IsNull) {
-                return null;
-            } else {
-                return this._Value;
-            }
-        }
+    public ValueDateOnlyQ(DateOnly? value) {
+        this.Value = value;
     }
-
 }

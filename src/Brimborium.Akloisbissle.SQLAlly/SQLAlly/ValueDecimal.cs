@@ -3,40 +3,33 @@
 public readonly struct ValueDecimal {
     public static ValueDecimal Read(Microsoft.Data.SqlClient.SqlDataReader sqlDataReader, int ordinal) {
         if (sqlDataReader.IsDBNull(ordinal)) {
-            return new ValueDecimal(true, default);
+            throw new DBNullException("Value is null");
         } else {
             var value = sqlDataReader.GetDecimal(ordinal);
-            return new ValueDecimal(false, value);
+            return new ValueDecimal(value);
         }
     }
+    public bool IsNull => false;
+    public readonly decimal Value;
 
-    public readonly bool IsNull;
-    private readonly decimal _Value;
-
-    public ValueDecimal(
-        bool isNull,
-        decimal value) {
-        this.IsNull = isNull;
-        this._Value = value;
+    public ValueDecimal(decimal value) {
+        this.Value = value;
     }
+}
 
-    public decimal Value {
-        get {
-            if (this.IsNull) {
-                throw new DBNullException("Value is null");
-            } else {
-                return this._Value;
-            }
+public readonly struct ValueDecimalQ {
+    public static ValueDecimalQ Read(Microsoft.Data.SqlClient.SqlDataReader sqlDataReader, int ordinal) {
+        if (sqlDataReader.IsDBNull(ordinal)) {
+            return new ValueDecimalQ(default);
+        } else {
+            var value = sqlDataReader.GetDecimal(ordinal);
+            return new ValueDecimalQ(value);
         }
     }
+    public bool IsNull => !this.Value.HasValue;
+    public readonly decimal? Value;
 
-    public decimal? ValueQ {
-        get {
-            if (this.IsNull) {
-                return null;
-            } else {
-                return this._Value;
-            }
-        }
+    public ValueDecimalQ(decimal? value) {
+        this.Value = value;
     }
 }

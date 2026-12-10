@@ -3,40 +3,34 @@
 public readonly struct ValueBoolean {
     public static ValueBoolean Read(Microsoft.Data.SqlClient.SqlDataReader sqlDataReader, int ordinal) {
         if (sqlDataReader.IsDBNull(ordinal)) {
-            return new ValueBoolean(true, default);
+            throw new DBNullException("Value is null");
         } else {
             var value = sqlDataReader.GetBoolean(ordinal);
-            return new ValueBoolean(false, value);
+            return new ValueBoolean(value);
         }
     }
-    public readonly bool IsNull;
-    private readonly bool _Value;
+    public bool IsNull => false;
+    public readonly bool Value;
 
-    public ValueBoolean(
-        bool isNull,
-        bool value) {
-        this.IsNull = isNull;
-        this._Value = value;
+    public ValueBoolean(bool value) {
+        this.Value = value;
     }
+}
 
-    public bool Value {
-        get {
-            if (this.IsNull) {
-                throw new DBNullException("Value is null");
-            } else {
-                return this._Value;
-            }
+public readonly struct ValueBooleanQ {
+    public static ValueBooleanQ Read(Microsoft.Data.SqlClient.SqlDataReader sqlDataReader, int ordinal) {
+        if (sqlDataReader.IsDBNull(ordinal)) {
+            return new ValueBooleanQ(default);
+        } else {
+            var value = sqlDataReader.GetBoolean(ordinal);
+            return new ValueBooleanQ(value);
         }
     }
+    public bool IsNull => !this.Value.HasValue;
+    public readonly bool? Value;
 
-    public bool? ValueQ {
-        get {
-            if (this.IsNull) {
-                return null;
-            } else {
-                return this._Value;
-            }
-        }
+    public ValueBooleanQ(bool? value) {
+        this.Value = value;
     }
 }
 

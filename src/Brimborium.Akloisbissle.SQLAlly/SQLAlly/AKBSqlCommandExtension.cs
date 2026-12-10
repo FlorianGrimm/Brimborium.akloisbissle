@@ -1,6 +1,4 @@
-﻿using Microsoft.Data.SqlClient.Server;
-
-namespace Brimborium.Akloisbissle.SQLAlly;
+﻿namespace Brimborium.Akloisbissle.SQLAlly;
 
 public static class AKBSqlCommandExtension {
     extension(Microsoft.Data.SqlClient.SqlCommand sqlCommand) {
@@ -33,8 +31,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueBit definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueBitQ definition,
             bool? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -54,8 +52,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueChar definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueCharQ definition,
             string? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -75,8 +73,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueDate definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueDateQ definition,
             DateOnly? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -96,8 +94,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueDateTime definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueDateTimeQ definition,
             DateTime? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -117,8 +115,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueDateTime2 definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueDateTime2Q definition,
             DateTime? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -138,8 +136,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueDateTimeOffset definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueDateTimeOffsetQ definition,
             DateTimeOffset? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -159,8 +157,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueDecimal definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueDecimalQ definition,
             decimal? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -180,8 +178,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueFloat definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueFloatQ definition,
             float? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -201,8 +199,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueImage definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueImageQ definition,
             byte[]? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -222,8 +220,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueInt definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueIntQ definition,
             int? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -243,8 +241,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueJson definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueJsonQ definition,
             string? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -264,8 +262,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueMoney definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueMoneyQ definition,
             decimal? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -285,8 +283,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueNChar definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueNCharQ definition,
             string? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -306,8 +304,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueNVarChar definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueNVarCharQ definition,
             string? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -327,8 +325,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueReal definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueRealQ definition,
             decimal? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -348,8 +346,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueSmallDateTime definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueSmallDateTimeQ definition,
             DateTime? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -369,8 +367,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueSmallInt definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueSmallIntQ definition,
             short? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -390,8 +388,8 @@ public static class AKBSqlCommandExtension {
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueSmallMoney definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueSmallMoneyQ definition,
             decimal? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -433,8 +431,8 @@ record.SetString(1, "Ada");
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueTime definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueTimeQ definition,
             TimeOnly? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -454,8 +452,8 @@ record.SetString(1, "Ada");
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueRowVersion definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueRowVersionQ definition,
             byte[]? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -475,8 +473,8 @@ record.SetString(1, "Ada");
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueTinyInt definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueTinyIntQ definition,
             byte? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -496,8 +494,8 @@ record.SetString(1, "Ada");
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueUdt definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueUdtQ definition,
             long? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -517,8 +515,8 @@ record.SetString(1, "Ada");
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueUniqueIdentifier definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueUniqueIdentifierQ definition,
             Guid? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -538,8 +536,8 @@ record.SetString(1, "Ada");
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueVarChar definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueVarCharQ definition,
             string? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {
@@ -559,8 +557,8 @@ record.SetString(1, "Ada");
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }
-        public Microsoft.Data.SqlClient.SqlParameter AddParameterQ(
-            AKBValueXml definition,
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueXmlQ definition,
             string? value) {
             var sqlParameter = definition.CreateParameter();
             if (value is { } v) {

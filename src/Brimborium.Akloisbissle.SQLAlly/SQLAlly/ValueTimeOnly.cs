@@ -3,42 +3,35 @@
 public readonly struct ValueTimeOnly {
     public static ValueTimeOnly Read(Microsoft.Data.SqlClient.SqlDataReader sqlDataReader, int ordinal) {
         if (sqlDataReader.IsDBNull(ordinal)) {
-            return new ValueTimeOnly(true, 0);
+            throw new DBNullException("Value is null");
         } else {
-            // unsure must be tested
-            var value = sqlDataReader.GetDateTime(ordinal);
-            TimeOnly timeOnly = TimeOnly.FromDateTime(value);
-            return new ValueTimeOnly(false, timeOnly);
+            var value = sqlDataReader.GetTimeSpan(ordinal);
+            TimeOnly timeOnly = TimeOnly.FromTimeSpan(value);
+            return new ValueTimeOnly(timeOnly);
         }
     }
-    public readonly bool IsNull;
-    private readonly TimeOnly _Value;
+    public bool IsNull => false;
+    public readonly TimeOnly Value;
 
-    public ValueTimeOnly(
-        bool isNull,
-        TimeOnly value) {
-        this.IsNull = isNull;
-        this._Value = value;
+    public ValueTimeOnly(TimeOnly value) {
+        this.Value = value;
     }
+}
 
-    public TimeOnly Value {
-        get {
-            if (this.IsNull) {
-                throw new DBNullException("Value is null");
-            } else {
-                return this._Value;
-            }
+public readonly struct ValueTimeOnlyQ {
+    public static ValueTimeOnlyQ Read(Microsoft.Data.SqlClient.SqlDataReader sqlDataReader, int ordinal) {
+        if (sqlDataReader.IsDBNull(ordinal)) {
+            return new ValueTimeOnlyQ(default);
+        } else {
+            var value = sqlDataReader.GetTimeSpan(ordinal);
+            TimeOnly timeOnly = TimeOnly.FromTimeSpan(value);
+            return new ValueTimeOnlyQ(timeOnly);
         }
     }
+    public bool IsNull => !this.Value.HasValue;
+    public readonly TimeOnly? Value;
 
-    public int? ValueQ {
-        get {
-            if (this.IsNull) {
-                return null;
-            } else {
-                return this._Value;
-            }
-        }
+    public ValueTimeOnlyQ(TimeOnly? value) {
+        this.Value = value;
     }
-
 }

@@ -12,6 +12,7 @@ global using global::System.Threading.Tasks;
 global using global::System.Threading.Channels;
 
 global using global::Microsoft.Data.SqlClient;
+global using global::Microsoft.Data.SqlClient.Server;
 
 global using global::Microsoft.Extensions.DependencyInjection;
 global using global::Microsoft.Extensions.Logging;

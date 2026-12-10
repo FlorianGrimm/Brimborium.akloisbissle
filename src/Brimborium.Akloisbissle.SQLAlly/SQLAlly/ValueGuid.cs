@@ -3,39 +3,33 @@
 public readonly struct ValueGuid {
     public static ValueGuid Read(Microsoft.Data.SqlClient.SqlDataReader sqlDataReader, int ordinal) {
         if (sqlDataReader.IsDBNull(ordinal)) {
-            return new ValueGuid(true, Guid.Empty);
+            throw new DBNullException("Value is null");
         } else {
             var value = sqlDataReader.GetGuid(ordinal);
-            return new ValueGuid(false, value);
+            return new ValueGuid(value);
         }
     }
-    public readonly bool IsNull;
-    private readonly Guid _Value;
+    public bool IsNull => false;
+    public readonly Guid Value;
 
-    public ValueGuid(
-        bool isNull,
-        Guid value) {
-        this.IsNull = isNull;
-        this._Value = value;
+    public ValueGuid(Guid value) {
+        this.Value = value;
     }
+}
 
-    public Guid Value {
-        get {
-            if (this.IsNull) {
-                throw new DBNullException("Value is null");
-            } else {
-                return this._Value;
-            }
+public readonly struct ValueGuidQ {
+    public static ValueGuidQ Read(Microsoft.Data.SqlClient.SqlDataReader sqlDataReader, int ordinal) {
+        if (sqlDataReader.IsDBNull(ordinal)) {
+            return new ValueGuidQ(default);
+        } else {
+            var value = sqlDataReader.GetGuid(ordinal);
+            return new ValueGuidQ(value);
         }
     }
+    public bool IsNull => !this.Value.HasValue;
+    public readonly Guid? Value;
 
-    public Guid? ValueQ {
-        get {
-            if (this.IsNull) {
-                return null;
-            } else {
-                return this._Value;
-            }
-        }
+    public ValueGuidQ(Guid? value) {
+        this.Value = value;
     }
 }

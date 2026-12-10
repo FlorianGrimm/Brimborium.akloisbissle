@@ -66,8 +66,8 @@ public class Program {
             DboHeroTableDefinition.Instance.ColumnId.Read(reader);
             var valueId = ValueGuid.Read(reader, (int)HeroOrder.Id);
             var valueName = ValueString.Read(reader, (int)HeroOrder.Name);
-            var valueAge = ValueInt32.Read(reader, (int)HeroOrder.Age);
-            var valueAddress = ValueString.Read(reader, (int)HeroOrder.Address);
+            var valueAge = ValueInt32Q.Read(reader, (int)HeroOrder.Age);
+            var valueAddress = ValueStringQ.Read(reader, (int)HeroOrder.Address);
             var valueCreatedAt = ValueDateTimeOffset.Read(reader, (int)HeroOrder.CreatedAt);
             var valueCreatedBy = ValueString.Read(reader, (int)HeroOrder.CreatedBy);
             var valueModifiedAt = ValueDateTimeOffset.Read(reader, (int)HeroOrder.ModifiedAt);
@@ -76,8 +76,8 @@ public class Program {
             Hero item = new Hero(
                 Id: valueId.Value,
                 Name: valueName.Value,
-                Age: valueAge.ValueQ,
-                Address: valueAddress.ValueQ,
+                Age: valueAge.Value,
+                Address: valueAddress.Value,
                 CreatedAt: valueCreatedAt.Value,
                 CreatedBy: valueCreatedBy.Value,
                 ModifiedAt: valueModifiedAt.Value,
@@ -119,15 +119,15 @@ public record Hero(
 
 public sealed class DboHeroTableDefinition : AKBSqlDefinitionCollection {
     public static DboHeroTableDefinition Instance { get; } = new DboHeroTableDefinition();
-    public readonly AKBValueUniqueIdentifier ColumnId = new("Id", (int)HeroOrder.Id, false);
-    public readonly AKBValueNVarChar ColumnName = new("Name", (int)HeroOrder.Name, false, 200);
-    public readonly AKBValueInt ColumnAge = new("Age", (int)HeroOrder.Age, true);
-    public readonly AKBValueNVarChar ColumnAddress = new("Address", (int)HeroOrder.Address, true, -1);
-    public readonly AKBValueDateTimeOffset ColumnCreatedAt = new("CreatedAt", (int)HeroOrder.CreatedAt, false);
-    public readonly AKBValueNVarChar ColumnCreatedBy = new("CreatedBy", (int)HeroOrder.CreatedBy, false, 100);
-    public readonly AKBValueDateTimeOffset ColumnModifiedAt = new("ModifiedAt", (int)HeroOrder.ModifiedAt, false);
-    public readonly AKBValueNVarChar ColumnModifiedBy = new("ModifiedBy", (int)HeroOrder.ModifiedBy, false, 100);
-    public readonly AKBValueRowVersion ColumnEntityVersion = new("EntityVersion", (int)HeroOrder.EntityVersion, false);
+    public readonly AKBValueUniqueIdentifier ColumnId = new("Id", (int)HeroOrder.Id);
+    public readonly AKBValueNVarChar ColumnName = new("Name", (int)HeroOrder.Name, 200);
+    public readonly AKBValueIntQ ColumnAge = new("Age", (int)HeroOrder.Age);
+    public readonly AKBValueNVarCharQ ColumnAddress = new("Address", (int)HeroOrder.Address, -1);
+    public readonly AKBValueDateTimeOffset ColumnCreatedAt = new("CreatedAt", (int)HeroOrder.CreatedAt);
+    public readonly AKBValueNVarChar ColumnCreatedBy = new("CreatedBy", (int)HeroOrder.CreatedBy, 100);
+    public readonly AKBValueDateTimeOffset ColumnModifiedAt = new("ModifiedAt", (int)HeroOrder.ModifiedAt);
+    public readonly AKBValueNVarChar ColumnModifiedBy = new("ModifiedBy", (int)HeroOrder.ModifiedBy, 100);
+    public readonly AKBValueRowVersion ColumnEntityVersion = new("EntityVersion", (int)HeroOrder.EntityVersion);
 
     public DboHeroTableDefinition() : base("dbo", "Hero") {
         this.ListColumn = [

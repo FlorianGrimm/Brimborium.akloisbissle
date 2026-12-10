@@ -3,40 +3,33 @@
 public readonly struct ValueDateTime {
     public static ValueDateTime Read(Microsoft.Data.SqlClient.SqlDataReader sqlDataReader, int ordinal) {
         if (sqlDataReader.IsDBNull(ordinal)) {
-            return new ValueDateTime(true, default);
+            throw new DBNullException("Value is null");
         } else {
             var value = sqlDataReader.GetDateTime(ordinal);
-            return new ValueDateTime(false, value);
+            return new ValueDateTime(value);
         }
     }
+    public bool IsNull => false;
+    public readonly DateTime Value;
 
-    public readonly bool IsNull;
-    private readonly DateTime _Value;
-
-    public ValueDateTime(
-        bool isNull,
-        DateTime value) {
-        this.IsNull = isNull;
-        this._Value = value;
+    public ValueDateTime(DateTime value) {
+        this.Value = value;
     }
+}
 
-    public DateTime Value {
-        get {
-            if (this.IsNull) {
-                throw new DBNullException("Value is null");
-            } else {
-                return this._Value;
-            }
+public readonly struct ValueDateTimeQ {
+    public static ValueDateTimeQ Read(Microsoft.Data.SqlClient.SqlDataReader sqlDataReader, int ordinal) {
+        if (sqlDataReader.IsDBNull(ordinal)) {
+            return new ValueDateTimeQ(default);
+        } else {
+            var value = sqlDataReader.GetDateTime(ordinal);
+            return new ValueDateTimeQ(value);
         }
     }
+    public bool IsNull => !this.Value.HasValue;
+    public readonly DateTime? Value;
 
-    public DateTime? ValueQ {
-        get {
-            if (this.IsNull) {
-                return null;
-            } else {
-                return this._Value;
-            }
-        }
+    public ValueDateTimeQ(DateTime? value) {
+        this.Value = value;
     }
 }
