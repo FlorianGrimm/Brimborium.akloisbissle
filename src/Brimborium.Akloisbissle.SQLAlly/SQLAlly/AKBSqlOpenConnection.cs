@@ -17,14 +17,27 @@ public sealed class AKBSqlOpenConnection : IDisposable {
     public Microsoft.Data.SqlClient.SqlCommand CreateCommand(
         string commandText,
         System.Data.CommandType commandType = System.Data.CommandType.StoredProcedure
-        ) { 
+        ) {
         Microsoft.Data.SqlClient.SqlCommand command = new Microsoft.Data.SqlClient.SqlCommand();
         command.Connection = this._Connection;
-        if (this._Transaction is { } transaction) { 
+        if (this._Transaction is { } transaction) {
             command.Transaction = transaction;
         }
         command.CommandType = commandType;
         command.CommandText = commandText;
+        return command;
+    }
+
+    public Microsoft.Data.SqlClient.SqlCommand CreateCommand(
+        AKBSqlDefinitionCollection storedProcedure
+        ) {
+        Microsoft.Data.SqlClient.SqlCommand command = new Microsoft.Data.SqlClient.SqlCommand();
+        command.Connection = this._Connection;
+        if (this._Transaction is { } transaction) {
+            command.Transaction = transaction;
+        }
+        command.CommandType = System.Data.CommandType.StoredProcedure;
+        command.CommandText = storedProcedure.QName;
         return command;
     }
 

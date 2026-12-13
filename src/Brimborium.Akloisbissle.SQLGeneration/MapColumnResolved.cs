@@ -5,7 +5,7 @@ public record MapColumnResolved(
     string SrcColumnExpressionInsert,
     string SrcColumnExpressionUpdate,
     string DstColumnName,
-    Column DstColumn
+    AKBNameTypeInformation DstColumn
     ) {
     public string QDstColumnName => $"[{this.DstColumn.Name}]";
 }

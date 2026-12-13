@@ -401,24 +401,20 @@ public static class AKBSqlCommandExtension {
             return sqlParameter;
         }
 
-        /*
-         SqlMetaData[] schema =
-[
-    new SqlMetaData("Id", SqlDbType.Int),
-    new SqlMetaData("Name", SqlDbType.NVarChar, 100)
-];
-
-var record = new SqlDataRecord(schema);
-record.SetInt32(0, 1);
-record.SetString(1, "Ada");
-
-         */
-
         public Microsoft.Data.SqlClient.SqlParameter AddParameter(
             AKBValueStructured definition,
             List<SqlDataRecord> value) {
             var sqlParameter = definition.CreateParameter();
             sqlParameter.Value = value;
+            sqlCommand.Parameters.Add(sqlParameter);
+            return sqlParameter;
+        }
+
+        public Microsoft.Data.SqlClient.SqlParameter AddParameter(
+            AKBValueStructured definition,
+            AKBListSqlDataRecord value) {
+            var sqlParameter = definition.CreateParameter();
+            sqlParameter.Value = value.ListRecord;
             sqlCommand.Parameters.Add(sqlParameter);
             return sqlParameter;
         }

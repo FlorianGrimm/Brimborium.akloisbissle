@@ -14,16 +14,16 @@ public record MergeInfomation(
     public string QName => $"[{this.Table.Schema}].[{this.Table.Name}]";
 
     public static MergeInfomation Build(
-        TableInfomation tableInfomation,
+        AKBTableInfomation tableInfomation,
         string filterName,
-        List<MapColumn> listMapColumn
+        List<AKBMapColumn> listMapColumn
         ) {
-
+#warning HERE
         List<MapColumnResolved> listMapColumnResolved = new(listMapColumn.Count);
-        Dictionary<string, MapColumnResolved> mapPKAndDataResolved = new(tableInfomation.ListPKAndData.Count);
+        Dictionary<string, MapColumnResolved> mapPKAndDataResolved = new(tableInfomation.ListReadWrite.Count);
         {
-            Dictionary<string, Column> mapPKAndData = new(tableInfomation.ListPKAndData.Count);
-            foreach (var column in tableInfomation.ListPKAndData) {
+            Dictionary<string, AKBNameTypeInformation> mapPKAndData = new(tableInfomation.ListReadWrite.Count);
+            foreach (var column in tableInfomation.ListReadWrite) {
                 mapPKAndData.Add(column.Name, column);
             }
 
@@ -39,21 +39,22 @@ public record MergeInfomation(
                     listMapColumnResolved.Add(mapColumnResolved);
                     mapPKAndDataResolved.Add(mapColumn.DstColumnName, mapColumnResolved);
                 } else {
-                    throw new IndexOutOfRangeException($"Column {mapColumn.DstColumnName} not found in table {tableInfomation.QName}");
+                    throw new IndexOutOfRangeException($"Column {mapColumn.DstColumnName} not found in table {tableInfomation.Name.QName}");
                 }
             }
         }
         List<MapColumnResolved> listInPrimaryKey = Resolve(tableInfomation.ListInPrimaryKey, mapPKAndDataResolved);
         List<MapColumnResolved> listData = Resolve(tableInfomation.ListData, mapPKAndDataResolved);
-        List<MapColumnResolved> listPKAndData = Resolve(tableInfomation.ListPKAndData, mapPKAndDataResolved);
+        List<MapColumnResolved> listPKAndData = Resolve(tableInfomation.ListReadWrite, mapPKAndDataResolved);
 
         List<MapColumnResolved> listIndexColumnResolved = new(tableInfomation.ListIndexColumn.Count);
         {
-            foreach (var indexColumnName in tableInfomation.ListIndexColumn) {
+            foreach (var indexedColumn in tableInfomation.ListIndexColumn) {
+                var indexColumnName = indexedColumn.Name;
                 if (mapPKAndDataResolved.TryGetValue(indexColumnName, out var mapColumnResolved)) {
                     listIndexColumnResolved.Add(mapColumnResolved);
                 } else {
-                    throw new IndexOutOfRangeException($"Column {indexColumnName} not found in table {tableInfomation.QName}");
+                    throw new IndexOutOfRangeException($"Column {indexColumnName} not found in table {tableInfomation.Name.QName}");
                 }
             }
         }
@@ -70,7 +71,7 @@ public record MergeInfomation(
         );
 
 
-        static List<MapColumnResolved> Resolve(List<Column> listColumn, Dictionary<string, MapColumnResolved> mapPKAndDataResolved) {
+        static List<MapColumnResolved> Resolve(List<AKBNameTypeInformation> listColumn, Dictionary<string, MapColumnResolved> mapPKAndDataResolved) {
             List<MapColumnResolved> result = new(listColumn.Count);
             foreach (var column in listColumn) {
                 if (mapPKAndDataResolved.TryGetValue(column.Name, out var mapColumnResolved)) {

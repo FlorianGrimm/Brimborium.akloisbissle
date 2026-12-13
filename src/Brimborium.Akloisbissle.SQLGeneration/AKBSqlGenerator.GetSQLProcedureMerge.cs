@@ -1,6 +1,6 @@
 ﻿namespace Brimborium.Akloisbissle.SQLGeneration;
 
-public static partial class SQLGenerator {
+public static partial class AKBSqlGenerator {
     public static void GetSQLProcedureMerge(
         MergeInfomation mergeInfomation,
         string name,
@@ -10,7 +10,7 @@ public static partial class SQLGenerator {
     ) {
         var filter = mergeInfomation.FilterColumn;
         var listMapColumn = mergeInfomation.ListMapColumn;
-        var filterDataTypeSql = filter?.DstColumn.DataType.ConvertToSQL();
+        var filterDataTypeSql = filter?.DstColumn.ConvertToSQL();
         result
             .AppendLine($"ALTER PROCEDURE {name}")
             .AppendLine($"(");

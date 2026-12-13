@@ -1,4 +1,5 @@
-﻿namespace Brimborium.Akloisbissle.SQLAlly;
+﻿
+namespace Brimborium.Akloisbissle.SQLAlly;
 
 /// <summary>
 /// Defines metadata for a column or parameter.
@@ -48,6 +49,11 @@ public abstract class AKBValueDefinition {
             SqlDbType = this.DbType
         };
         return parameter;
+    }
+
+    public virtual Microsoft.Data.SqlClient.Server.SqlMetaData CreateSqlMetaData() {
+        Microsoft.Data.SqlClient.Server.SqlMetaData schema = new(this.Name, this.DbType);
+        return schema;
     }
 }
 
@@ -127,14 +133,9 @@ public sealed class AKBValueChar : AKBValueDefinition {
 
     public ValueString Read(SqlDataReader reader) => ValueString.Read(reader, this.Ordinal);
 
-    public override SqlParameter CreateParameter() {
-        Microsoft.Data.SqlClient.SqlParameter parameter = new() {
-            ParameterName = this.Name,
-            SqlDbType = this.DbType,
-            Size = this.MaxLength
-        };
-        return parameter;
-    }
+    public override SqlParameter CreateParameter() => new() { ParameterName = this.Name, SqlDbType = this.DbType, Size = this.MaxLength };
+
+    public override Microsoft.Data.SqlClient.Server.SqlMetaData CreateSqlMetaData() => new(this.Name, this.DbType, this.MaxLength);
 }
 
 /// <summary>A nullable char value.</summary>
@@ -153,14 +154,9 @@ public sealed class AKBValueCharQ : AKBValueDefinition {
 
     public ValueStringQ Read(SqlDataReader reader) => ValueStringQ.Read(reader, this.Ordinal);
 
-    public override SqlParameter CreateParameter() {
-        Microsoft.Data.SqlClient.SqlParameter parameter = new() {
-            ParameterName = this.Name,
-            SqlDbType = this.DbType,
-            Size = this.MaxLength
-        };
-        return parameter;
-    }
+    public override SqlParameter CreateParameter() => new() { ParameterName = this.Name, SqlDbType = this.DbType, Size = this.MaxLength };
+
+    public override Microsoft.Data.SqlClient.Server.SqlMetaData CreateSqlMetaData() => new(this.Name, this.DbType, this.MaxLength);
 }
 
 /// <summary>
@@ -421,7 +417,7 @@ public sealed class AKBValueMoney : AKBValueDefinition {
         int ordinal
         ) : base(name, ordinal, System.Data.SqlDbType.Money) {
     }
-    
+
     public override bool IsNullable => false;
 
     public ValueDecimal Read(SqlDataReader reader) => ValueDecimal.Read(reader, this.Ordinal);
@@ -457,14 +453,9 @@ public sealed class AKBValueNChar : AKBValueDefinition {
 
     public ValueString Read(SqlDataReader reader) => ValueString.Read(reader, this.Ordinal);
 
-    public override SqlParameter CreateParameter() {
-        Microsoft.Data.SqlClient.SqlParameter parameter = new() {
-            ParameterName = this.Name,
-            SqlDbType = this.DbType,
-            Size = this.MaxLength
-        };
-        return parameter;
-    }
+    public override SqlParameter CreateParameter() => new() { ParameterName = this.Name, SqlDbType = this.DbType, Size = this.MaxLength };
+
+    public override Microsoft.Data.SqlClient.Server.SqlMetaData CreateSqlMetaData() => new(this.Name, this.DbType, this.MaxLength);
 }
 
 /// <summary>A nullable nchar value.</summary>
@@ -483,15 +474,11 @@ public sealed class AKBValueNCharQ : AKBValueDefinition {
 
     public ValueStringQ Read(SqlDataReader reader) => ValueStringQ.Read(reader, this.Ordinal);
 
-    public override SqlParameter CreateParameter() {
-        Microsoft.Data.SqlClient.SqlParameter parameter = new() {
-            ParameterName = this.Name,
-            SqlDbType = this.DbType,
-            Size = this.MaxLength
-        };
-        return parameter;
-    }
+    public override SqlParameter CreateParameter() => new() { ParameterName = this.Name, SqlDbType = this.DbType, Size = this.MaxLength };
+
+    public override Microsoft.Data.SqlClient.Server.SqlMetaData CreateSqlMetaData() => new(this.Name, this.DbType, this.MaxLength);
 }
+
 /// <summary>
 /// <see cref="string"/>. A variable-length stream of Unicode characters ranging between 1 and 4,000 characters. Implicit
 /// conversion fails if the string is greater than 4,000 characters. Explicitly set the object when working with strings
@@ -504,7 +491,7 @@ public sealed class AKBValueNVarChar : AKBValueDefinition {
         int ordinal,
         int maxLength
         ) : base(name, ordinal, System.Data.SqlDbType.NVarChar) {
-        this.MaxLength = (maxLength is > 0 and < 8000) ? maxLength : int.MaxValue;
+        this.MaxLength = (maxLength is > 0 and < 8000) ? maxLength : -1;
     }
 
     public override bool IsNullable => false;
@@ -513,14 +500,9 @@ public sealed class AKBValueNVarChar : AKBValueDefinition {
 
     public ValueString Read(SqlDataReader reader) => ValueString.Read(reader, this.Ordinal);
 
-    public override SqlParameter CreateParameter() {
-        Microsoft.Data.SqlClient.SqlParameter parameter = new() {
-            ParameterName = this.Name,
-            SqlDbType = this.DbType,
-            Size = this.MaxLength
-        };
-        return parameter;
-    }
+    public override SqlParameter CreateParameter() => new() { ParameterName = this.Name, SqlDbType = this.DbType, Size = this.MaxLength };
+
+    public override Microsoft.Data.SqlClient.Server.SqlMetaData CreateSqlMetaData() => new(this.Name, this.DbType, this.MaxLength);
 }
 
 /// <summary>A nullable nvarchar value.</summary>
@@ -530,7 +512,7 @@ public sealed class AKBValueNVarCharQ : AKBValueDefinition {
         int ordinal,
         int maxLength
         ) : base(name, ordinal, System.Data.SqlDbType.NVarChar) {
-        this.MaxLength = (maxLength is > 0 and < 8000) ? maxLength : int.MaxValue;
+        this.MaxLength = (maxLength is > 0 and < 8000) ? maxLength : -1;
     }
 
     public override bool IsNullable => true;
@@ -539,15 +521,11 @@ public sealed class AKBValueNVarCharQ : AKBValueDefinition {
 
     public ValueStringQ Read(SqlDataReader reader) => ValueStringQ.Read(reader, this.Ordinal);
 
-    public override SqlParameter CreateParameter() {
-        Microsoft.Data.SqlClient.SqlParameter parameter = new() {
-            ParameterName = this.Name,
-            SqlDbType = this.DbType,
-            Size = this.MaxLength
-        };
-        return parameter;
-    }
+    public override SqlParameter CreateParameter() => new() { ParameterName = this.Name, SqlDbType = this.DbType, Size = this.MaxLength };
+
+    public override Microsoft.Data.SqlClient.Server.SqlMetaData CreateSqlMetaData() => new(this.Name, this.DbType, this.MaxLength);
 }
+
 /// <summary>
 /// <see cref="float"/>. A floating point number within the range of -3.40E +38 through 3.40E +38.
 /// </summary>
@@ -671,6 +649,19 @@ public sealed class AKBValueStructured : AKBValueDefinition {
     public override bool IsNullable => false;
 
     public string TypeName { get; }
+
+    public override Microsoft.Data.SqlClient.SqlParameter CreateParameter() {
+        Microsoft.Data.SqlClient.SqlParameter parameter = new() {
+            ParameterName = this.Name,
+            SqlDbType = this.DbType,
+            TypeName = this.TypeName
+        };
+        return parameter;
+    }
+
+    public override SqlMetaData CreateSqlMetaData() {
+        throw new NotSupportedException("CreateSqlMetaData is not supported for structured types.");
+    }
 }
 
 /// <summary>A nullable structured value definition.</summary>
@@ -828,7 +819,7 @@ public sealed class AKBValueVarChar : AKBValueDefinition {
         int ordinal,
         int maxLength
         ) : base(name, ordinal, System.Data.SqlDbType.VarChar) {
-        this.MaxLength = (maxLength is > 0 and < 8000) ? maxLength : int.MaxValue;
+        this.MaxLength = (maxLength is > 0 and < 8000) ? maxLength : -1;
     }
 
     public override bool IsNullable => false;
@@ -837,14 +828,9 @@ public sealed class AKBValueVarChar : AKBValueDefinition {
 
     public ValueString Read(SqlDataReader reader) => ValueString.Read(reader, this.Ordinal);
 
-    public override SqlParameter CreateParameter() {
-        Microsoft.Data.SqlClient.SqlParameter parameter = new() {
-            ParameterName = this.Name,
-            SqlDbType = this.DbType,
-            Size = this.MaxLength
-        };
-        return parameter;
-    }
+    public override SqlParameter CreateParameter() => new() { ParameterName = this.Name, SqlDbType = this.DbType, Size = this.MaxLength };
+
+    public override Microsoft.Data.SqlClient.Server.SqlMetaData CreateSqlMetaData() => new(this.Name, this.DbType, this.MaxLength);
 }
 
 /// <summary>A nullable varchar value.</summary>
@@ -854,7 +840,7 @@ public sealed class AKBValueVarCharQ : AKBValueDefinition {
         int ordinal,
         int maxLength
         ) : base(name, ordinal, System.Data.SqlDbType.VarChar) {
-        this.MaxLength = (maxLength is > 0 and < 8000) ? maxLength : int.MaxValue;
+        this.MaxLength = (maxLength is > 0 and < 8000) ? maxLength : -1;
     }
 
     public override bool IsNullable => true;
@@ -863,15 +849,11 @@ public sealed class AKBValueVarCharQ : AKBValueDefinition {
 
     public ValueStringQ Read(SqlDataReader reader) => ValueStringQ.Read(reader, this.Ordinal);
 
-    public override SqlParameter CreateParameter() {
-        Microsoft.Data.SqlClient.SqlParameter parameter = new() {
-            ParameterName = this.Name,
-            SqlDbType = this.DbType,
-            Size = this.MaxLength
-        };
-        return parameter;
-    }
+    public override SqlParameter CreateParameter() => new() { ParameterName = this.Name, SqlDbType = this.DbType, Size = this.MaxLength };
+
+    public override Microsoft.Data.SqlClient.Server.SqlMetaData CreateSqlMetaData() => new(this.Name, this.DbType, this.MaxLength);
 }
+
 /// <summary>
 /// An XML value. Obtain the XML as a string using the <see cref="M:Microsoft.Data.SqlClient.SqlDataReader.GetValue(System.Int32)"/> method or
 /// <see cref="P:System.Data.SqlTypes.SqlXml.Value"/> property, or as an <see cref="T:System.Xml.XmlReader"/> by calling the
@@ -885,7 +867,7 @@ public sealed class AKBValueXml : AKBValueDefinition {
     }
 
     public override bool IsNullable => false;
-    
+
     // TODO: Read
 }
 

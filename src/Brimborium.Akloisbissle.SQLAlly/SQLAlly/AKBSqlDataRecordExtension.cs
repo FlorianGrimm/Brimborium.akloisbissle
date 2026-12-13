@@ -344,15 +344,17 @@ public static class AKBSqlDataRecordExtension {
 
         public Microsoft.Data.SqlClient.Server.SqlDataRecord Set(
             AKBValueRowVersion definition,
-            byte[] value) {
-            sqlDataRecord.SetValue(definition.Ordinal, value);
+            long value) {
+            var buffer = ConverterRowVersion.ConvertRowVersionBytesFromLong(value);
+            sqlDataRecord.SetValue(definition.Ordinal, buffer);
             return sqlDataRecord;
         }
         public Microsoft.Data.SqlClient.Server.SqlDataRecord Set(
             AKBValueRowVersionQ definition,
-            byte[]? value) {
+            long? value) {
             if (value is { } v) {
-                sqlDataRecord.SetValue(definition.Ordinal, v);
+                var buffer = ConverterRowVersion.ConvertRowVersionBytesFromLong(v);
+                sqlDataRecord.SetValue(definition.Ordinal, buffer);
             } else {
                 sqlDataRecord.SetDBNull(definition.Ordinal);
             }

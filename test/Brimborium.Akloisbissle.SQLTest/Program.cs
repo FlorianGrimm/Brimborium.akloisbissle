@@ -5,28 +5,40 @@ namespace Brimborium.Akloisbissle.SQLTest;
 public class Program {
     public static async Task Main(string[] args) {
         var connectionString = GetConnectionString();
-        await ReadTable(connectionString, CancellationToken.None).ConfigureAwait(false);
         await TestExecute(connectionString, CancellationToken.None).ConfigureAwait(false);
+        await ReadTable(connectionString, CancellationToken.None).ConfigureAwait(false);
     }
 
-    private static async Task TestExecute(string connectionString, CancellationToken none) {
-        /*
-        AKBTableDefinition tableDefinition = new(
-            tableName: "Hero",
-            tableSchema: "dbo",
-            listColumnDefinition: new List<AKBColumnDefinition>() {
-                new AKBColumnDefinitionGuid("Id", 0, false),
-                new AKBColumnDefinitionString("Name", 1, false),
-                new AKBColumnDefinitionInt32("Age", 2, true),
-                new AKBColumnDefinitionString("Address", 3, true),
-                new AKBColumnDefinitionDateTimeOffset("CreatedAt", 4, false),
-                new AKBColumnDefinitionString("CreatedBy", 5, false),
-                new AKBColumnDefinitionDateTimeOffset("ModifiedAt", 6, false),
-                new AKBColumnDefinitionString("ModifiedBy", 7, false),
-                new AKBColumnDefinitionRowVersion("EntityVersion", 8, false)
-            });
-        */
-        await Task.CompletedTask;
+    private static async Task TestExecute(string connectionString, CancellationToken cancel) {
+
+        var parameterDef = ProcedureDboHeroMergeParameter.Instance;
+        var tableDboTVPHero = UdtDboTVPHero.Instance;
+
+        AKBSqlConnectionString akbSqlConnectionString = new() { ConnectionString = connectionString };
+        var connection = await akbSqlConnectionString.OpenTransactionAsync(cancel).ConfigureAwait(false);
+
+        using var proc = connection.CreateCommand(parameterDef);
+
+        var listSource = tableDboTVPHero.GetStructuredSchema();
+        for (int i = 0; i < 10; i++) {
+            var id = Guid.NewGuid();
+            listSource.NewRecord()
+                .Set(tableDboTVPHero.ColumnId, id)
+                .Set(tableDboTVPHero.ColumnName, $"c")
+                .Set(tableDboTVPHero.ColumnAge, 1)
+                .Set(tableDboTVPHero.ColumnAddress, "Address")
+                .Set(tableDboTVPHero.ColumnCreatedAt, System.DateTimeOffset.Now)
+                .Set(tableDboTVPHero.ColumnCreatedBy, "test")
+                .Set(tableDboTVPHero.ColumnModifiedAt, System.DateTimeOffset.Now)
+                .Set(tableDboTVPHero.ColumnModifiedBy, "test");
+        }
+
+        proc.AddParameter(parameterDef.ColumnSource, listSource);
+        proc.AddParameter(parameterDef.ColumnFilter, "c");
+
+        await proc.ExecuteNonQueryAsync(cancel).ConfigureAwait(false);
+
+        await connection.CommitAsync(cancel).ConfigureAwait(false);
     }
 
     private static string GetConnectionString() {
@@ -41,8 +53,8 @@ public class Program {
 
     private static async Task<List<Hero>> ReadTable(string connectionString, CancellationToken cancellation) {
         List<Hero> result = new();
-        using Microsoft.Data.SqlClient.SqlConnection sqlConnection = new(connectionString);
-        await sqlConnection.OpenAsync(cancellation).ConfigureAwait(false);
+        AKBSqlConnectionString akbSqlConnectionString = new() { ConnectionString = connectionString };
+        using var connection = await akbSqlConnectionString.OpenTransactionAsync(cancellation).ConfigureAwait(false);
         using Microsoft.Data.SqlClient.SqlCommand command = new(
             """
             SELECT
@@ -56,45 +68,21 @@ public class Program {
                 ,[ModifiedBy]
                 ,[EntityVersion]
             FROM [dbo].[Hero];
-            """, sqlConnection);
+            """, connection.Connection) { 
+            CommandType = System.Data.CommandType.Text
+        };
 
         using Microsoft.Data.SqlClient.SqlDataReader reader = await command.ExecuteReaderAsync(cancellation).ConfigureAwait(false);
-
-        while (await reader.ReadAsync(cancellation).ConfigureAwait(false)) {
-
-            await reader.IsDBNullAsync((int)HeroOrder.EntityVersion).ConfigureAwait(false);
-            DboHeroTableDefinition.Instance.ColumnId.Read(reader);
-            var valueId = ValueGuid.Read(reader, (int)HeroOrder.Id);
-            var valueName = ValueString.Read(reader, (int)HeroOrder.Name);
-            var valueAge = ValueInt32Q.Read(reader, (int)HeroOrder.Age);
-            var valueAddress = ValueStringQ.Read(reader, (int)HeroOrder.Address);
-            var valueCreatedAt = ValueDateTimeOffset.Read(reader, (int)HeroOrder.CreatedAt);
-            var valueCreatedBy = ValueString.Read(reader, (int)HeroOrder.CreatedBy);
-            var valueModifiedAt = ValueDateTimeOffset.Read(reader, (int)HeroOrder.ModifiedAt);
-            var valueModifiedBy = ValueString.Read(reader, (int)HeroOrder.ModifiedBy);
-            var valueEntityVersion = ValueRowVersion.Read(reader, (int)HeroOrder.EntityVersion);
-            Hero item = new Hero(
-                Id: valueId.Value,
-                Name: valueName.Value,
-                Age: valueAge.Value,
-                Address: valueAddress.Value,
-                CreatedAt: valueCreatedAt.Value,
-                CreatedBy: valueCreatedBy.Value,
-                ModifiedAt: valueModifiedAt.Value,
-                ModifiedBy: valueModifiedBy.Value,
-                EntityVersion: valueEntityVersion.Value
-                );
-            result.Add(item);
-        }
-
+        var listHero = await HeroTableDefinition.Instance.ReadAsync(reader, cancellation).ConfigureAwait(false);
         var nextResult = await reader.NextResultAsync(cancellation).ConfigureAwait(false);
 
-        return result;
+        //HeroTableDefinition.Instance
+
+        return listHero;
     }
 }
 
-
-public enum HeroOrder {
+public enum TableDboTVPHeroOrder {
     Id,
     Name,
     Age,
@@ -102,34 +90,20 @@ public enum HeroOrder {
     CreatedAt,
     CreatedBy,
     ModifiedAt,
-    ModifiedBy,
-    EntityVersion
+    ModifiedBy
 }
+public sealed class UdtDboTVPHero : AKBSqlDefinitionCollection {
+    public static UdtDboTVPHero Instance { get; } = new();
+    public readonly AKBValueUniqueIdentifier ColumnId = new("Id", (int)TableDboTVPHeroOrder.Id);
+    public readonly AKBValueNVarChar ColumnName = new("Name", (int)TableDboTVPHeroOrder.Name, 200);
+    public readonly AKBValueIntQ ColumnAge = new("Age", (int)TableDboTVPHeroOrder.Age);
+    public readonly AKBValueNVarCharQ ColumnAddress = new("Address", (int)TableDboTVPHeroOrder.Address, -1);
+    public readonly AKBValueDateTimeOffset ColumnCreatedAt = new("CreatedAt", (int)TableDboTVPHeroOrder.CreatedAt);
+    public readonly AKBValueNVarChar ColumnCreatedBy = new("CreatedBy", (int)TableDboTVPHeroOrder.CreatedBy, 100);
+    public readonly AKBValueDateTimeOffset ColumnModifiedAt = new("ModifiedAt", (int)TableDboTVPHeroOrder.ModifiedAt);
+    public readonly AKBValueNVarChar ColumnModifiedBy = new("ModifiedBy", (int)TableDboTVPHeroOrder.ModifiedBy, 100);
 
-public record Hero(
-    Guid Id,
-    string Name,
-    int? Age,
-    string? Address,
-    DateTimeOffset CreatedAt,
-    string CreatedBy,
-    DateTimeOffset ModifiedAt,
-    string ModifiedBy,
-    ulong EntityVersion);
-
-public sealed class DboHeroTableDefinition : AKBSqlDefinitionCollection {
-    public static DboHeroTableDefinition Instance { get; } = new DboHeroTableDefinition();
-    public readonly AKBValueUniqueIdentifier ColumnId = new("Id", (int)HeroOrder.Id);
-    public readonly AKBValueNVarChar ColumnName = new("Name", (int)HeroOrder.Name, 200);
-    public readonly AKBValueIntQ ColumnAge = new("Age", (int)HeroOrder.Age);
-    public readonly AKBValueNVarCharQ ColumnAddress = new("Address", (int)HeroOrder.Address, -1);
-    public readonly AKBValueDateTimeOffset ColumnCreatedAt = new("CreatedAt", (int)HeroOrder.CreatedAt);
-    public readonly AKBValueNVarChar ColumnCreatedBy = new("CreatedBy", (int)HeroOrder.CreatedBy, 100);
-    public readonly AKBValueDateTimeOffset ColumnModifiedAt = new("ModifiedAt", (int)HeroOrder.ModifiedAt);
-    public readonly AKBValueNVarChar ColumnModifiedBy = new("ModifiedBy", (int)HeroOrder.ModifiedBy, 100);
-    public readonly AKBValueRowVersion ColumnEntityVersion = new("EntityVersion", (int)HeroOrder.EntityVersion);
-
-    public DboHeroTableDefinition() : base("dbo", "Hero") {
+    public UdtDboTVPHero() : base("dbo", "TVP_Hero") {
         this.ListColumn = [
             this.ColumnId,
             this.ColumnName,
@@ -138,7 +112,21 @@ public sealed class DboHeroTableDefinition : AKBSqlDefinitionCollection {
             this.ColumnCreatedAt,
             this.ColumnCreatedBy,
             this.ColumnModifiedAt,
-            this.ColumnModifiedBy,
-            this.ColumnEntityVersion];
+            this.ColumnModifiedBy
+            ];
+    }
+}
+
+
+public sealed class ProcedureDboHeroMergeParameter : AKBSqlDefinitionCollection {
+    public static ProcedureDboHeroMergeParameter Instance { get; } = new();
+    public readonly AKBValueStructured ColumnSource = new("@source", 0, UdtDboTVPHero.Instance.QName);
+    public readonly AKBValueNVarChar ColumnFilter = new("@filter", 1, 200);
+
+    public ProcedureDboHeroMergeParameter() : base("dbo", "HeroMerge") {
+        this.ListColumn = [
+            this.ColumnSource,
+            this.ColumnFilter
+            ];
     }
 }

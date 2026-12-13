@@ -7,14 +7,14 @@ public readonly struct ValueRowVersion {
         } else {
             byte[] buffer = new byte[8];
             sqlDataReader.GetBytes(ordinal, 0, buffer, 0, buffer.Length);
-            var value = ConverterRowVersion.ConvertRowVersionBytesToULong(buffer);
+            var value = ConverterRowVersion.ConvertRowVersionBytesToLong(buffer);
             return new ValueRowVersion(value);
         }
     }
     public bool IsNull => false;
-    public readonly ulong Value;
+    public readonly long Value;
 
-    public ValueRowVersion(ulong value) {
+    public ValueRowVersion(long value) {
         this.Value = value;
     }
 }
@@ -26,14 +26,14 @@ public readonly struct ValueRowVersionQ {
         } else {
             byte[] buffer = new byte[8];
             sqlDataReader.GetBytes(ordinal, 0, buffer, 0, buffer.Length);
-            var value = ConverterRowVersion.ConvertRowVersionBytesToULong(buffer);
+            var value = ConverterRowVersion.ConvertRowVersionBytesToLong(buffer);
             return new ValueRowVersionQ(value);
         }
     }
     public bool IsNull => !this.Value.HasValue;
-    public readonly ulong? Value;
+    public readonly long? Value;
 
-    public ValueRowVersionQ(ulong? value) {
+    public ValueRowVersionQ(long? value) {
         this.Value = value;
     }
 }

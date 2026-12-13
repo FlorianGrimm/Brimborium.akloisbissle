@@ -1,17 +1,17 @@
 ﻿namespace Brimborium.Akloisbissle.SQLGeneration;
 
-public static partial class SQLGenerator {
+public static partial class AKBSqlGenerator {
     public static void GetSQLProcedureMergeChanges(
         MergeInfomation mergeInfomation,
         string name,
         string tvpname,
-        string tableAudit,
+        string tableDataChange,
         bool addGO,
         StringBuilder result
     ) {
         var filter = mergeInfomation.FilterColumn;
         var listMapColumn = mergeInfomation.ListMapColumn;
-        var filterDataTypeSql = filter?.DstColumn.DataType.ConvertToSQL();
+        var filterDataTypeSql = filter?.DstColumn.ConvertToSQL();
         result
             .AppendLine($"ALTER PROCEDURE {name}")
             .AppendLine($"(");
@@ -27,7 +27,7 @@ public static partial class SQLGenerator {
             .AppendLine($"  SET NOCOUNT ON;")
             .AppendLine($"")
 
-            .AppendLine($"DECLARE @AuditTime DATETIME2 = getdate();")
+            .AppendLine($"DECLARE @DataChangeTime DATETIME2 = getdate();")
             .AppendLine($"")
 
             .AppendLine($"  WITH cteDst as (")
@@ -44,10 +44,10 @@ public static partial class SQLGenerator {
                 (filter) => $"      WHERE ({filter.QDstColumnName} = @filter)")
             .AppendLine($"  )")
 
-            .AppendLine($"  INSERT INTO {tableAudit}")
+            .AppendLine($"  INSERT INTO {tableDataChange}")
             .AppendLine($"  (")
-            .AppendLine($"      [AuditTime],")
-            .AppendLine($"      [Action],")
+            .AppendLine($"      [DataChangeTime],")
+            .AppendLine($"      [DataChangeAction],")
             .AppendLinesJoin(
                mergeInfomation.ListPKAndData.Select(c => c.QDstColumnName),
                 join: ",",
@@ -56,8 +56,8 @@ public static partial class SQLGenerator {
             )
             .AppendLine($"  )")
             .AppendLine($"  SELECT")
-            .AppendLine($"      @AuditTime,")
-            .AppendLine($"      [Action],")
+            .AppendLine($"      @DataChangeTime,")
+            .AppendLine($"      [DataChangeAction],")
             .AppendLinesJoin(
                mergeInfomation.ListPKAndData.Select(c => c.QDstColumnName),
                 join: ",",
@@ -125,7 +125,7 @@ public static partial class SQLGenerator {
 
             .AppendLine($"    WHEN NOT MATCHED BY SOURCE")
             .AppendLine($"        THEN DELETE")
-            
+
             .AppendLine($"")
             .AppendLine($"    OUTPUT")
             .AppendLine($"        $action AS [Action],")

@@ -2,49 +2,49 @@
 
 public static class ConverterRowVersion {
     #region Convert
-    public static ulong ConvertRowVersionBytesToULong(byte[] rowVersionBytes) {
+    public static long ConvertRowVersionBytesToLong(byte[] rowVersionBytes) {
         if (!ConditionRowVersionBytesLength(rowVersionBytes)) {
             return 0;
         }
-        return (ulong)rowVersionBytes[7]
-            | (ulong)rowVersionBytes[6] << 8
-            | (ulong)rowVersionBytes[5] << 16
-            | (ulong)rowVersionBytes[4] << 24
-            | (ulong)rowVersionBytes[3] << 32
-            | (ulong)rowVersionBytes[2] << 40
-            | (ulong)rowVersionBytes[1] << 48
-            | (ulong)rowVersionBytes[0] << 56;
+        return (long)rowVersionBytes[7]
+            | (long)rowVersionBytes[6] << 8
+            | (long)rowVersionBytes[5] << 16
+            | (long)rowVersionBytes[4] << 24
+            | (long)rowVersionBytes[3] << 32
+            | (long)rowVersionBytes[2] << 40
+            | (long)rowVersionBytes[1] << 48
+            | (long)rowVersionBytes[0] << 56;
     }
 
-    public static byte[] ConvertRowVersionBytesFromULong(ulong rowVersionBytesToULong) {
+    public static byte[] ConvertRowVersionBytesFromLong(long rowVersionBytesToLong) {
         var result =
             new byte[8] {
-            (byte)(rowVersionBytesToULong >> 56),
-            (byte)(rowVersionBytesToULong >> 48),
-            (byte)(rowVersionBytesToULong >> 40),
-            (byte)(rowVersionBytesToULong >> 32),
-            (byte)(rowVersionBytesToULong >> 24),
-            (byte)(rowVersionBytesToULong >> 16),
-            (byte)(rowVersionBytesToULong >> 8),
-            (byte)(rowVersionBytesToULong >> 0)
+            (byte)(rowVersionBytesToLong >> 56),
+            (byte)(rowVersionBytesToLong >> 48),
+            (byte)(rowVersionBytesToLong >> 40),
+            (byte)(rowVersionBytesToLong >> 32),
+            (byte)(rowVersionBytesToLong >> 24),
+            (byte)(rowVersionBytesToLong >> 16),
+            (byte)(rowVersionBytesToLong >> 8),
+            (byte)(rowVersionBytesToLong >> 0)
         };
         System.Diagnostics.Debug.Assert(ConditionRowVersionBytesLength(result));
         return result;
     }
 
-    public static ulong ConvertRowVersionULongFromString(string rowVersionString) {
+    public static long ConvertRowVersionLongFromString(string rowVersionString) {
         if (!ConditionRowVersionStringLength(rowVersionString)) {
             return 0;
         }
-        if (ulong.TryParse(rowVersionString, System.Globalization.NumberStyles.HexNumber, null, out ulong result)) {
+        if (long.TryParse(rowVersionString, System.Globalization.NumberStyles.HexNumber, null, out long result)) {
             return result;
         } else {
             return 0;
         }
     }
 
-    public static string ConvertRowVersionULongToString(ulong rowVersionUlong) {
-        return rowVersionUlong.ToString("X16");
+    public static string ConvertRowVersionLongToString(long rowVersionLong) {
+        return rowVersionLong.ToString("X16");
     }
 
     public static string ConvertRowVersionBytesToString(byte[] rowVersionBytes) {
@@ -128,37 +128,37 @@ public static class ConverterRowVersion {
     #endregion
     #region TryConvert
 
-    public static bool TryConvertRowVersionBytesToULong(byte[] rowVersionBytes, out ulong result) {
+    public static bool TryConvertRowVersionBytesToLong(byte[] rowVersionBytes, out long result) {
         if (!ConditionRowVersionBytesLength(rowVersionBytes)) {
             result = 0;
             return false;
         }
-        result = (ulong)rowVersionBytes[7]
-            | (ulong)rowVersionBytes[6] << 8
-            | (ulong)rowVersionBytes[5] << 16
-            | (ulong)rowVersionBytes[4] << 24
-            | (ulong)rowVersionBytes[3] << 32
-            | (ulong)rowVersionBytes[2] << 40
-            | (ulong)rowVersionBytes[1] << 48
-            | (ulong)rowVersionBytes[0] << 56;
+        result = (long)rowVersionBytes[7]
+            | (long)rowVersionBytes[6] << 8
+            | (long)rowVersionBytes[5] << 16
+            | (long)rowVersionBytes[4] << 24
+            | (long)rowVersionBytes[3] << 32
+            | (long)rowVersionBytes[2] << 40
+            | (long)rowVersionBytes[1] << 48
+            | (long)rowVersionBytes[0] << 56;
         return true;
     }
 
-    public static bool TryConvertRowVersionBytesFromULong(ulong rowVersionBytesToULong, out byte[] result) {
+    public static bool TryConvertRowVersionBytesFromLong(long rowVersionBytesToLong, out byte[] result) {
         result = new byte[8] {
-            (byte)(rowVersionBytesToULong >> 56),
-            (byte)(rowVersionBytesToULong >> 48),
-            (byte)(rowVersionBytesToULong >> 40),
-            (byte)(rowVersionBytesToULong >> 32),
-            (byte)(rowVersionBytesToULong >> 24),
-            (byte)(rowVersionBytesToULong >> 16),
-            (byte)(rowVersionBytesToULong >> 8),
-            (byte)(rowVersionBytesToULong >> 0)
+            (byte)(rowVersionBytesToLong >> 56),
+            (byte)(rowVersionBytesToLong >> 48),
+            (byte)(rowVersionBytesToLong >> 40),
+            (byte)(rowVersionBytesToLong >> 32),
+            (byte)(rowVersionBytesToLong >> 24),
+            (byte)(rowVersionBytesToLong >> 16),
+            (byte)(rowVersionBytesToLong >> 8),
+            (byte)(rowVersionBytesToLong >> 0)
         };
         return true;
     }
 
-    public static bool TryConvertRowVersionULongFromString(string rowVersionString, out ulong result) {
+    public static bool TryConvertRowVersionLongFromString(string rowVersionString, out long result) {
         if (string.IsNullOrEmpty(rowVersionString)) {
             result = 0;
             return true;
@@ -167,7 +167,8 @@ public static class ConverterRowVersion {
             result = 0;
             return false;
         }
-        if (ulong.TryParse(rowVersionString, System.Globalization.NumberStyles.HexNumber, null, out result)) {
+        if (ulong.TryParse(rowVersionString, System.Globalization.NumberStyles.HexNumber, null, out var resultULong)) {
+            result=(long)resultULong;
             return true;
         } else {
             result = 0;
@@ -175,8 +176,8 @@ public static class ConverterRowVersion {
         }
     }
 
-    public static bool TryConvertRowVersionULongToString(ulong rowVersionUlong, out string result) {
-        result = rowVersionUlong.ToString("X16");
+    public static bool TryConvertRowVersionLongToString(long rowVersionLong, out string result) {
+        result = ((ulong)rowVersionLong).ToString("X16");
         return true;
     }
 

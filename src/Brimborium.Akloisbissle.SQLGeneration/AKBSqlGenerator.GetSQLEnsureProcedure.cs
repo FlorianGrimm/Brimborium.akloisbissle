@@ -1,6 +1,6 @@
 ﻿namespace Brimborium.Akloisbissle.SQLGeneration;
 
-public static partial class SQLGenerator {
+public static partial class AKBSqlGenerator {
     public static void GetSQLEnsureProcedure(
         string name,
         bool addGO,

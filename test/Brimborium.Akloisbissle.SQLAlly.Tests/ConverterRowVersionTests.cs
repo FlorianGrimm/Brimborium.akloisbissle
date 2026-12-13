@@ -9,7 +9,7 @@ public class ConverterRowVersionTests {
     [TUnit.Core.Arguments("8172635445362718", 0x8172635445362718UL, 0x81, 0x72, 0x63, 0x54, 0x45, 0x36, 0x27, 0x18, "gXJjVEU2Jxg=")]
     public async Task ConverterRowVersionTest(
         string rowVersionString,
-        ulong rowVersionUlong,
+        long rowVersionLong,
         byte b0,
         byte b1,
         byte b2,
@@ -27,20 +27,20 @@ public class ConverterRowVersionTests {
             await Assert.That(actualRowVersionBytesFromString).IsEquivalentTo(rowVersionBytes);
         }
         {
-            var actualRowVersionULongFromString = ConverterRowVersion.ConvertRowVersionULongFromString(rowVersionString);
-            await Assert.That(actualRowVersionULongFromString).IsEqualTo(rowVersionUlong);
+            var actualRowVersionULongFromString = ConverterRowVersion.ConvertRowVersionLongFromString(rowVersionString);
+            await Assert.That(actualRowVersionULongFromString).IsEqualTo(rowVersionLong);
         }
         {
-            var actualRowVersionULongToString = ConverterRowVersion.ConvertRowVersionULongToString(rowVersionUlong);
+            var actualRowVersionULongToString = ConverterRowVersion.ConvertRowVersionLongToString(rowVersionLong);
             await Assert.That(actualRowVersionULongToString).IsEqualTo(rowVersionString);
         }
         {
-            var actualRowVersionBytesFromULong = ConverterRowVersion.ConvertRowVersionBytesFromULong(rowVersionUlong);
+            var actualRowVersionBytesFromULong = ConverterRowVersion.ConvertRowVersionBytesFromLong(rowVersionLong);
             await Assert.That(actualRowVersionBytesFromULong).IsEquivalentTo(rowVersionBytes);
         }
         {
-            var actualRowVersionBytesToULong = ConverterRowVersion.ConvertRowVersionBytesToULong(rowVersionBytes);
-            await Assert.That(actualRowVersionBytesToULong).IsEquivalentTo(rowVersionUlong);
+            var actualRowVersionBytesToULong = ConverterRowVersion.ConvertRowVersionBytesToLong(rowVersionBytes);
+            await Assert.That(actualRowVersionBytesToULong).IsEquivalentTo(rowVersionLong);
         }
         {
             var actualRowVersionBytesToString = ConverterRowVersion.ConvertRowVersionBytesToString(rowVersionBytes);
@@ -63,7 +63,7 @@ public class ConverterRowVersionTests {
     [TUnit.Core.Arguments("8172635445362718", 0x8172635445362718UL, 0x81, 0x72, 0x63, 0x54, 0x45, 0x36, 0x27, 0x18, "gXJjVEU2Jxg=")]
     public async Task TryConverterRowVersionTest(
         string rowVersionString,
-        ulong rowVersionUlong,
+        long rowVersionLong,
         byte b0,
         byte b1,
         byte b2,
@@ -81,20 +81,20 @@ public class ConverterRowVersionTests {
             await Assert.That(actualRowVersionBytesFromString).IsEquivalentTo(rowVersionBytes);
         }
         {
-            await Assert.That(ConverterRowVersion.TryConvertRowVersionULongFromString(rowVersionString, out var actualRowVersionULongFromString)).IsTrue();
-            await Assert.That(actualRowVersionULongFromString).IsEquivalentTo(rowVersionUlong);
+            await Assert.That(ConverterRowVersion.TryConvertRowVersionLongFromString(rowVersionString, out var actualRowVersionULongFromString)).IsTrue();
+            await Assert.That(actualRowVersionULongFromString).IsEquivalentTo(rowVersionLong);
         }
         {
-            await Assert.That(ConverterRowVersion.TryConvertRowVersionULongToString(rowVersionUlong, out var actualRowVersionULongToString)).IsTrue();
+            await Assert.That(ConverterRowVersion.TryConvertRowVersionLongToString(rowVersionLong, out var actualRowVersionULongToString)).IsTrue();
             await Assert.That(actualRowVersionULongToString).IsEquivalentTo(rowVersionString);
         }
         {
-            await Assert.That(ConverterRowVersion.TryConvertRowVersionBytesFromULong(rowVersionUlong, out var actualRowVersionBytesFromULong)).IsTrue();
+            await Assert.That(ConverterRowVersion.TryConvertRowVersionBytesFromLong(rowVersionLong, out var actualRowVersionBytesFromULong)).IsTrue();
             await Assert.That(actualRowVersionBytesFromULong).IsEquivalentTo(rowVersionBytes);
         }
         {
-            await Assert.That(ConverterRowVersion.TryConvertRowVersionBytesToULong(rowVersionBytes, out var actualRowVersionBytesToULong)).IsTrue();
-            await Assert.That(actualRowVersionBytesToULong).IsEquivalentTo(rowVersionUlong);
+            await Assert.That(ConverterRowVersion.TryConvertRowVersionBytesToLong(rowVersionBytes, out var actualRowVersionBytesToULong)).IsTrue();
+            await Assert.That(actualRowVersionBytesToULong).IsEquivalentTo(rowVersionLong);
         }
         {
             await Assert.That(ConverterRowVersion.TryConvertRowVersionBytesToString(rowVersionBytes, out var actualRowVersionBytesToString)).IsTrue();

@@ -46,7 +46,8 @@ public class AKBSqlDefinitionCollection {
         Microsoft.Data.SqlClient.Server.SqlMetaData[] schema = new Microsoft.Data.SqlClient.Server.SqlMetaData[this.ListColumn.Length];
         for (int i = 0; i < this.ListColumn.Length; i++) {
             var column = this.ListColumn[i];
-            schema[i] = new Microsoft.Data.SqlClient.Server.SqlMetaData(column.Name, column.DbType);
+            schema[i] = column.CreateSqlMetaData();
+            // schema[i] = new Microsoft.Data.SqlClient.Server.SqlMetaData(column.Name, column.DbType);
         }
         return new(schema);
     }

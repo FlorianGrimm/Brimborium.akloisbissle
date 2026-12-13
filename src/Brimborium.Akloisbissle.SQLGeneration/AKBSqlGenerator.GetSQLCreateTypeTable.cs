@@ -1,8 +1,8 @@
 ﻿namespace Brimborium.Akloisbissle.SQLGeneration;
 
-public static partial class SQLGenerator {
+public static partial class AKBSqlGenerator {
     public static void GetSQLCreateTypeTable(
-        TableInfomation tableInfomation,
+        AKBTableInfomation tableInfomation,
         string tvpName,
         StringBuilder result
         ) {
@@ -12,10 +12,8 @@ public static partial class SQLGenerator {
                 .AppendLine("(");
         }
         {
-            foreach (var column in tableInfomation.ListPKAndData) {
-                var sqlDataType = column.DataType.ConvertToSQL();
-                var nullSQL = column.Nullable ? "NULL" : "NOT NULL";
-                result.AppendLine($"  [{column.Name}] {sqlDataType} {nullSQL},");
+            foreach (var column in tableInfomation.ListReadWrite) {
+                result.AppendLine($"  [{column.Name}] {column.SqlDataTypeCodeNullOrNotNull},");
             }
         }
         {
