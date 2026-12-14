@@ -42,6 +42,6 @@ public record AKBCSharpClassInfomation(
 public record AKBCSharpPropertyInfomation(
     string PropertyName,
     IAKBTypeInfomation PropertyType,
-    AKBNameTypeInformation Column
+    AKBNameTypeInformation SQLMember
 );
 

@@ -7,7 +7,7 @@ public static class TypeInfomationExtension {
         } else if ("dbo" == schemaName) {
             return "";
         } else if (char.IsLower(schemaName[0])) {
-            return char.ToUpper(schemaName[0]) + schemaName.Substring(1);
+            return char.ToUpperInvariant(schemaName[0]) + schemaName.Substring(1);
         } else {
             return schemaName;
         }
@@ -22,6 +22,31 @@ public static class TypeInfomationExtension {
             return char.ToUpperInvariant(objectName[0]) + objectName.Substring(1);
         } else {
             return objectName;
+        }
+    }
+
+    public static string CSharpNormalizeColumnName(string columnName) {
+        if (string.IsNullOrEmpty((string)columnName)) {
+            return "";
+        } else if (Enumerable.All<char>(columnName, (Func<char, bool>)(c => !char.IsAsciiLetterLower(c)))) {
+            return char.ToUpperInvariant((char)columnName[0]) + columnName.Substring(1).ToUpperInvariant();
+        } else if (char.IsLower((char)columnName[0])) {
+            return char.ToUpperInvariant((char)columnName[0]) + columnName.Substring(1);
+        } else {
+            return columnName;
+        }
+    }
+
+    public static string CSharpNormalizeParameterName(string parameterName) {
+        var parameterName1 = parameterName.StartsWith("@") ? parameterName.Substring(1) : parameterName;
+        if (string.IsNullOrEmpty(parameterName1)) {
+            return "";
+        } else if (parameterName1.All(c => !char.IsAsciiLetterLower(c))) {
+            return char.ToUpperInvariant(parameterName1[0]) + parameterName1.Substring(1).ToUpperInvariant();
+        } else if (char.IsLower(parameterName1[0])) {
+            return char.ToUpperInvariant(parameterName1[0]) + parameterName1.Substring(1);
+        } else {
+            return parameterName1;
         }
     }
 
@@ -42,10 +67,15 @@ public static class TypeInfomationExtension {
         List<AKBCSharpPropertyInfomation> propertyInfomations = new();
         foreach (var column in listColumn) {
             IAKBTypeInfomation typeInfomation = column.ConvertToTypeInfomation();
+            var columnName = column.Name;
+            
+            var propertyName = columnName.StartsWith("@")
+                ? TypeInfomationExtension.CSharpNormalizeParameterName(columnName) 
+                : TypeInfomationExtension.CSharpNormalizeColumnName(columnName);
             var propertyInfomation = new AKBCSharpPropertyInfomation(
-                PropertyName: column.Name,
+                PropertyName: propertyName,
                 PropertyType: typeInfomation,
-                Column: column
+                SQLMember: column
             );
             propertyInfomations.Add(propertyInfomation);
         }
@@ -107,7 +137,7 @@ public static class TypeInfomationExtension {
     // AKBViewInfomation
 
     // AKBStoredProcedureInformation
-    extension(AKBStoredProcedureInformation storedProcedureInformation) {
+    extension(AKBStoredProcedureParameterInformation storedProcedureInformation) {
         public AKBCSharpClassInfomation BuildClassInfomation(
             string namespaceName,
             string? className = default
@@ -120,7 +150,7 @@ public static class TypeInfomationExtension {
             var listColumn = storedProcedureInformation.ListAllColumn;
             return ToClassInfomation(csname, listColumn);
 
-            static string getClassNameValid(AKBStoredProcedureInformation tableTypeInfomation, string? className) {
+            static string getClassNameValid(AKBStoredProcedureParameterInformation tableTypeInfomation, string? className) {
                 if (string.IsNullOrEmpty(className)) {
                     return CSharpNormalizeName(tableTypeInfomation.StoredProcedure.Schema, tableTypeInfomation.StoredProcedure.Name);
                 } else {

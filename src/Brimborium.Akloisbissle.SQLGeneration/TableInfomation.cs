@@ -166,7 +166,7 @@ public record AKBViewInfomation(
 /// <param name="Name">The name associated with the stored procedure.</param>
 /// <param name="ListAll">The name and type information associated with the stored procedure parameters.</param>
 /// <param name="StoredProcedure">The stored procedure definition.</param>
-public record AKBStoredProcedureInformation(
+public record AKBStoredProcedureParameterInformation(
     AKBSqlName Name,
     List<AKBNameTypeInformation> ListAll,
     StoredProcedure StoredProcedure
@@ -174,11 +174,11 @@ public record AKBStoredProcedureInformation(
         Name,
         ListAll
     ) {
-    public static AKBStoredProcedureInformation Build(StoredProcedure storedProcedure) {
+    public static AKBStoredProcedureParameterInformation Build(StoredProcedure storedProcedure) {
         AKBSqlName name = AKBSqlName.ForStoredProcedure(storedProcedure);
         List<StoredProcedureParameter> listStoredProcedureParameter = new(storedProcedure.Parameters);
         var listAllParameter = GetColumnInformationList(listStoredProcedureParameter);
-        return new AKBStoredProcedureInformation(name, listAllParameter, storedProcedure);
+        return new AKBStoredProcedureParameterInformation(name, listAllParameter, storedProcedure);
     }
 
     public static List<AKBNameTypeInformation> GetColumnInformationList(

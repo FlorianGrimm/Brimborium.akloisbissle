@@ -35,7 +35,7 @@ public class Program {
         var storedProcedureMerge = database.StoredProcedures[storedProcedureMergeName.Name, storedProcedureMergeName.SchemaName];
         var tableInfomation = AKBTableInfomation.Build(table);
         var tableTypeInfomation = AKBUserDefinedTableInfomation.Build(userDefinedTableType);
-        var storedProcedureInformation = AKBStoredProcedureInformation.Build(storedProcedureMerge);
+        var storedProcedureParameterInformation = AKBStoredProcedureParameterInformation.Build(storedProcedureMerge);
 #if false
 
         {
@@ -191,6 +191,44 @@ public class Program {
         }
 #endif
 
+#if true
+        {
+            var sqlInfomation = storedProcedureParameterInformation;
+            var classInfomation = sqlInfomation.BuildClassInfomation(
+                namespaceName: namespaceName,
+                className: sqlInfomation.Name.Name
+                );
+            {
+                StringBuilder code = new();
+                AKBCSharpGenerator.GetCSPocoRecord(
+                    collectionInfomation: sqlInfomation,
+                    classInfomation: classInfomation,
+                    code: code);
+                // System.Console.Out.WriteLine(code.ToString());
+                await System.IO.File.WriteAllTextAsync(
+                    System.IO.Path.Combine(projectRootPath, $"{classInfomation.Name.Name}.cs"),
+                    code.ToString(),
+                    cancellation);
+            }
+            {
+                StringBuilder code = new();
+                var name = AKBCSharpName.Create(
+                        namespaceName: namespaceName,
+                        name: $"{classInfomation.Name.Name}TableDefinition"
+                    );
+                AKBCSharpGenerator.GetCSClassAKBSqlDefinitionCollection(
+                    collectionInfomation: sqlInfomation,
+                    classInfomation: classInfomation,
+                    name: name,
+                    code: code);
+                //System.Console.Out.WriteLine(code.ToString());
+                await System.IO.File.WriteAllTextAsync(
+                    System.IO.Path.Combine(projectRootPath, $"{name.Name}.cs"),
+                    code.ToString(),
+                    cancellation);
+            }
+        }
+#endif
         await Task.CompletedTask;
     }
 
