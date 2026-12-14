@@ -152,5 +152,4 @@ public static partial class AKBSqlGenerator {
             result.AppendLine($"GO");
         }
     }
-
 }

@@ -1,17 +1,17 @@
 ﻿namespace Brimborium.Akloisbissle.SQLGeneration;
 
-public interface IAKBTypeInfomation {
+public interface IAKBCSharpTypeInfomation {
     AKBCSharpName Name { get; }
     bool IsValueType { get; }
-    IAKBTypeInfomation? BaseClass { get; }
+    IAKBCSharpTypeInfomation? BaseClass { get; }
 }
 
-public record AKBNativeTypeInfomation(
+public record AKBCSharpNativeTypeInfomation(
     AKBCSharpName Name,
     bool IsValueType,
     string[]? ExtraConstructorArguments = null
-) : IAKBTypeInfomation {
-    public AKBNativeTypeInfomation(
+) : IAKBCSharpTypeInfomation {
+    public AKBCSharpNativeTypeInfomation(
         string FullName,
         bool IsValueType,
         string[]? ExtraConstructorArguments=null
@@ -25,23 +25,23 @@ public record AKBNativeTypeInfomation(
             ) {
     }
 
-    public IAKBTypeInfomation? BaseClass => null;
+    public IAKBCSharpTypeInfomation? BaseClass => null;
 }
 
 
 public record AKBCSharpClassInfomation(
     AKBCSharpName Name,
     List<AKBCSharpPropertyInfomation> ListProperty
-) : IAKBTypeInfomation {
+) : IAKBCSharpTypeInfomation {
 
     public bool IsValueType => false;
 
-    public IAKBTypeInfomation? BaseClass { get; set; }
+    public IAKBCSharpTypeInfomation? BaseClass { get; set; }
 }
 
 public record AKBCSharpPropertyInfomation(
     string PropertyName,
-    IAKBTypeInfomation PropertyType,
+    IAKBCSharpTypeInfomation PropertyType,
     AKBNameTypeInformation SQLMember
 );
 

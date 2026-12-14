@@ -66,7 +66,7 @@ public static class TypeInfomationExtension {
         ) {
         List<AKBCSharpPropertyInfomation> propertyInfomations = new();
         foreach (var column in listColumn) {
-            IAKBTypeInfomation typeInfomation = column.ConvertToTypeInfomation();
+            IAKBCSharpTypeInfomation typeInfomation = column.ConvertToTypeInfomation();
             var columnName = column.Name;
             
             var propertyName = columnName.StartsWith("@")
@@ -161,18 +161,18 @@ public static class TypeInfomationExtension {
     }
 
     extension(Microsoft.SqlServer.Management.Smo.Column column) {
-        public IAKBTypeInfomation ConvertToTypeInfomation() {
+        public IAKBCSharpTypeInfomation ConvertToTypeInfomation() {
             return ConverterTypeInfomation.Instance.GetTypeInfomation(column.DataType.SqlDataType, column.Nullable);
         }
-        public IAKBTypeInfomation GetAKBValueDefinition() {
+        public IAKBCSharpTypeInfomation GetAKBValueDefinition() {
             return ConverterTypeInfomation.Instance.GetAKBValueDefinition(column.DataType.SqlDataType, column.Nullable);
         }
     }
     extension(AKBNameTypeInformation column) {
-        public IAKBTypeInfomation ConvertToTypeInfomation() {
+        public IAKBCSharpTypeInfomation ConvertToTypeInfomation() {
             return ConverterTypeInfomation.Instance.GetTypeInfomation(column.SqlDataType, column.IsNullable);
         }
-        public IAKBTypeInfomation GetAKBValueDefinition() {
+        public IAKBCSharpTypeInfomation GetAKBValueDefinition() {
             return ConverterTypeInfomation.Instance.GetAKBValueDefinition(column.SqlDataType, column.IsNullable);
         }
     }
@@ -362,12 +362,12 @@ public class ConverterTypeInfomation {
 
         return result;
     }
-    private readonly Dictionary<(SqlDataType, bool), IAKBTypeInfomation> _MapSqlDataTypeToTypeInformation = new();
-    private readonly Dictionary<(SqlDataType, bool), IAKBTypeInfomation> _MapSqlDataTypeToValueDefinition = new();
+    private readonly Dictionary<(SqlDataType, bool), IAKBCSharpTypeInfomation> _MapSqlDataTypeToTypeInformation = new();
+    private readonly Dictionary<(SqlDataType, bool), IAKBCSharpTypeInfomation> _MapSqlDataTypeToValueDefinition = new();
     public ConverterTypeInfomation() { }
 
     public void AddTypeMap(
-        SqlDataType dataType, bool isNullable, IAKBTypeInfomation typeInfomation
+        SqlDataType dataType, bool isNullable, IAKBCSharpTypeInfomation typeInfomation
         ) {
         this._MapSqlDataTypeToTypeInformation[(dataType, isNullable)] = typeInfomation;
     }
@@ -375,7 +375,7 @@ public class ConverterTypeInfomation {
 
 
 
-    public IAKBTypeInfomation GetTypeInfomation(SqlDataType sqlDataType, bool isNullable) {
+    public IAKBCSharpTypeInfomation GetTypeInfomation(SqlDataType sqlDataType, bool isNullable) {
         if (sqlDataType == SqlDataType.UserDefinedDataType) {
             throw new NotImplementedException($"UserDefinedDataType is not implemented: {sqlDataType}");
         }
@@ -388,12 +388,12 @@ public class ConverterTypeInfomation {
     }
 
     public void AddValueDefinitionMap(
-        SqlDataType dataType, bool isNullable, IAKBTypeInfomation typeInfomation
+        SqlDataType dataType, bool isNullable, IAKBCSharpTypeInfomation typeInfomation
         ) {
         this._MapSqlDataTypeToValueDefinition[(dataType, isNullable)] = typeInfomation;
     }
 
-    public IAKBTypeInfomation GetAKBValueDefinition(SqlDataType sqlDataType, bool isNullable) {
+    public IAKBCSharpTypeInfomation GetAKBValueDefinition(SqlDataType sqlDataType, bool isNullable) {
         //if (sqlDataType == SqlDataType.UserDefinedDataType) {
         //    throw new NotImplementedException($"UserDefinedDataType is not implemented: {dataType.Name}");
         //}

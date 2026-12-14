@@ -36,7 +36,7 @@ public static partial class AKBCSharpGenerator {
             var column = property.SQLMember;
             var valueDefinition = column.GetAKBValueDefinition();
             int? maximumLengthQ = null;
-            if (valueDefinition is AKBNativeTypeInfomation nativeTypeInfomation
+            if (valueDefinition is AKBCSharpNativeTypeInfomation nativeTypeInfomation
                 && nativeTypeInfomation.ExtraConstructorArguments is { Length: > 0 } extraConstructorArguments) {
                 if (extraConstructorArguments.Contains("MaxLength")) {
                     maximumLengthQ = property.SQLMember.MaximumLength;

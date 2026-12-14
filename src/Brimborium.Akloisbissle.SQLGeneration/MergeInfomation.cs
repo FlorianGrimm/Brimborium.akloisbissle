@@ -1,17 +1,14 @@
-﻿using Microsoft.SqlServer.Management.Smo;
-
-namespace Brimborium.Akloisbissle.SQLGeneration;
+﻿namespace Brimborium.Akloisbissle.SQLGeneration;
 
 public record MergeInfomation(
-    Table Table,
+    AKBTableInfomation TableInfomation,
     List<MapColumnResolved> ListInPrimaryKey,
     List<MapColumnResolved> ListData,
     List<MapColumnResolved> ListPKAndData,
     List<MapColumnResolved> ListMapColumn,
-    List<MapColumnResolved> ListIndexColumn,
+    //List<MapColumnResolved> ListIndexColumn,
     MapColumnResolved? FilterColumn
     ) {
-    public string QName => $"[{this.Table.Schema}].[{this.Table.Name}]";
 
     public static MergeInfomation Build(
         AKBTableInfomation tableInfomation,
@@ -39,10 +36,11 @@ public record MergeInfomation(
                     listMapColumnResolved.Add(mapColumnResolved);
                     mapPKAndDataResolved.Add(mapColumn.DstColumnName, mapColumnResolved);
                 } else {
-                    throw new IndexOutOfRangeException($"Column {mapColumn.DstColumnName} not found in table {tableInfomation.Name.QName}");
+                    throw new IndexOutOfRangeException($"MergeInfomation.Build.DstColumnName {mapColumn.DstColumnName} not found in table {tableInfomation.Name.QName}");
                 }
             }
         }
+#if false
         List<MapColumnResolved> listInPrimaryKey = Resolve(tableInfomation.ListInPrimaryKey, mapPKAndDataResolved);
         List<MapColumnResolved> listData = Resolve(tableInfomation.ListData, mapPKAndDataResolved);
         List<MapColumnResolved> listPKAndData = Resolve(tableInfomation.ListReadWrite, mapPKAndDataResolved);
@@ -54,33 +52,37 @@ public record MergeInfomation(
                 if (mapPKAndDataResolved.TryGetValue(indexColumnName, out var mapColumnResolved)) {
                     listIndexColumnResolved.Add(mapColumnResolved);
                 } else {
-                    throw new IndexOutOfRangeException($"Column {indexColumnName} not found in table {tableInfomation.Name.QName}");
+                    throw new IndexOutOfRangeException($"MergeInfomation.Build.indexColumnName {indexColumnName} not found in table {tableInfomation.Name.QName}");
                 }
             }
         }
+#endif
+        List<MapColumnResolved> listInPrimaryKey = listMapColumnResolved.Where(c=>c.DstColumn.IsInPrimaryKey).ToList();
+        List<MapColumnResolved> listData = listMapColumnResolved.Where(c => !c.DstColumn.IsInPrimaryKey).ToList();
+        List<MapColumnResolved> listPKAndData = listMapColumnResolved;
+
         var filter = listMapColumnResolved.SingleOrDefault(c => c.DstColumnName == filterName);
 
         return new MergeInfomation(
-            tableInfomation.Table,
+            tableInfomation,
             listInPrimaryKey,
             listData,
             listPKAndData,
             listMapColumnResolved,
-            listIndexColumnResolved,
+            //listIndexColumnResolved,
             filter
         );
 
-
-        static List<MapColumnResolved> Resolve(List<AKBNameTypeInformation> listColumn, Dictionary<string, MapColumnResolved> mapPKAndDataResolved) {
-            List<MapColumnResolved> result = new(listColumn.Count);
-            foreach (var column in listColumn) {
-                if (mapPKAndDataResolved.TryGetValue(column.Name, out var mapColumnResolved)) {
-                    result.Add(mapColumnResolved);
-                } else {
-                    throw new IndexOutOfRangeException($"Column {column.Name} not found in table");
-                }
-            }
-            return result;
-        }
+        //static List<MapColumnResolved> Resolve(List<AKBNameTypeInformation> listColumn, Dictionary<string, MapColumnResolved> mapPKAndDataResolved) {
+        //    List<MapColumnResolved> result = new(listColumn.Count);
+        //    foreach (var column in listColumn) {
+        //        if (mapPKAndDataResolved.TryGetValue(column.Name, out var mapColumnResolved)) {
+        //            result.Add(mapColumnResolved);
+        //        } else {
+        //            throw new IndexOutOfRangeException($"MergeInfomation.Build.Resolve Column {column.Name} not found in table");
+        //        }
+        //    }
+        //    return result;
+        //}
     }
 }

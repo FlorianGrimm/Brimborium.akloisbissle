@@ -156,6 +156,16 @@ public sealed class AKBRenderWriter {
         return this;
     }
 }
+public sealed class AKBFuncRenderable(
+    Action<AKBRenderWriter> fnRender
+    ) : IAKBRenderable {
+    public readonly Action<AKBRenderWriter> FnRender = fnRender;
+
+    public void Render(AKBRenderWriter code) {
+        this.FnRender(code);
+    }
+    public static explicit operator AKBFuncRenderable(Action<AKBRenderWriter> fnRender) => new(fnRender);
+}
 
 public sealed class AKBConstRenderable(string? content) : IAKBRenderable {
     public readonly string Content = content ?? string.Empty;
@@ -168,7 +178,7 @@ public sealed class AKBConstRenderable(string? content) : IAKBRenderable {
     public static explicit operator AKBConstRenderable(string? content) => new(content);
 }
 
-public sealed partial class AKBCSharpFilename : IAKBRenderable {
+public sealed partial class AKBCSharpFile : IAKBRenderable {
     public string FileName { get; set; } = "";
 
     public required string NamespaceName { get; init; }
@@ -197,7 +207,14 @@ public partial class AKBCSharpNamespaceContent : IAKBRenderable {
 }
 public partial class AKBCSharpTypeContent : IAKBRenderable {
     public required AKBCSharpName TypeName { get; init; }
+    
     public List<IAKBRenderable> ListContent { get; } = [];
+    
+    public AKBCSharpTypeContent Add(IAKBRenderable content) {
+        this.ListContent.Add(content);
+        return this;
+    }
+
     public virtual void Render(AKBRenderWriter code) {
         foreach (var content in this.ListContent) {
             content.Render(code);
@@ -294,7 +311,7 @@ public partial class AKBCSharpProperty : AKBCSharpTypeMemberContent {
     public bool HasGetter { get; set; } = true;
     public bool HasSetter { get; set; } = true;
     public bool HasInit { get; set; } = true;
-    public string? InitialValue { get; set; } = null;
+    public string? Initializer { get; set; } = null;
 
     public override void Render(AKBRenderWriter code) {
         if (this.Visibility is { Length: > 0 } visibility) {
@@ -317,7 +334,7 @@ public partial class AKBCSharpProperty : AKBCSharpTypeMemberContent {
             code.Append("set; ");
         }
         code.Append("}");
-        if (this.InitialValue is { Length: > 0 } initialValue) {
+        if (this.Initializer is { Length: > 0 } initialValue) {
             code.Append(" = ").Append(initialValue);
         }
         code.AppendLine();
