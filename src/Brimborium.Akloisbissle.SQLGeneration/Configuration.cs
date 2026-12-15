@@ -18,6 +18,7 @@ public sealed partial class GenerationConfiguration {
     public Dictionary<string, bool> View { get; set; } = new();
     public Dictionary<string, bool> TableType { get; set; } = new();
     public Dictionary<string, bool> StoredProcedure { get; set; } = new();
+    public Dictionary<string, string> MergeDataChange { get; set; } = new();
 }
 
 
@@ -57,7 +58,8 @@ public static class ConfigurationExtensions {
                 Table = generationConfiguration.Table,
                 View = generationConfiguration.View,
                 TableType = generationConfiguration.TableType,
-                StoredProcedure = generationConfiguration.StoredProcedure
+                StoredProcedure = generationConfiguration.StoredProcedure,
+                MergeDataChange = generationConfiguration.MergeDataChange
             };
             return result;
         }

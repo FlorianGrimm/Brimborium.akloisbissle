@@ -1,7 +1,13 @@
 ﻿namespace Brimborium.Akloisbissle.Blocks;
 
-
-public sealed class AKBLookup<TKey, TIn, TOut, TLookup>
+/// <summary>
+/// Joins input values with lookup values by key and routes each matched item to success or unmatched items to failure.
+/// </summary>
+/// <typeparam name="TKey">The key type used to match input values with lookup values.</typeparam>
+/// <typeparam name="TIn">The input value type.</typeparam>
+/// <typeparam name="TOut">The successful output value type.</typeparam>
+/// <typeparam name="TLookup">The lookup value type.</typeparam>
+public sealed class AKBLookupWithoutOrder<TKey, TIn, TOut, TLookup>
     : AKBBaseNamedConnectionPoint
     where TKey : notnull {
     private readonly AKBParameterSource<TIn> _SourceItem;
@@ -14,8 +20,10 @@ public sealed class AKBLookup<TKey, TIn, TOut, TLookup>
     private readonly Func<TIn, TKey> _GetItemKey;
     private readonly Func<TLookup, TKey> _GetLookupKey;
     private readonly Func<TIn, TLookup, IAKBNextBlock<TOut> /*success*/, IAKBNextBlock<TIn> /*fail*/, AKBExecutionContext /*executionContext*/, CancellationToken /*cancellation */, Task> _Map;
-
-    private readonly System.Collections.Concurrent.ConcurrentQueue<AKBLookupItem<TIn>> _Queue = new();
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<
+        TKey,
+        System.Collections.Concurrent.ConcurrentQueue<AKBLookupItem<TIn>>
+        > _DictQueue = new();
 
     private readonly AKBLookupConcurrentDictionary<TKey, TLookup> _Lookup = new();
 
@@ -27,7 +35,7 @@ public sealed class AKBLookup<TKey, TIn, TOut, TLookup>
 
     public AKBResultSink<TIn> NextFailed => this._NextFailed;
 
-    public AKBLookup(
+    public AKBLookupWithoutOrder(
         Func<TIn, TKey> getItemKey,
         Func<TLookup, TKey> getLookupKey,
         Func<TIn, TLookup, IAKBNextBlock<TOut> /*success*/, IAKBNextBlock<TIn> /*fail*/, AKBExecutionContext /*executionContext*/, CancellationToken /*cancellation */, Task> map,
@@ -64,11 +72,19 @@ public sealed class AKBLookup<TKey, TIn, TOut, TLookup>
     }
 
     private async Task onLookupValue(TLookup itemLookup, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        var key = this._GetLookupKey(itemLookup);
-        if (this._Lookup.TryAdd(key, itemLookup)) {
+        var keyLookup = this._GetLookupKey(itemLookup);
+        if (this._Lookup.TryAdd(keyLookup, itemLookup)) {
             // OK
+            if (this._DictQueue.TryGetValue(keyLookup, out var queue)) {
+                while (queue.TryDequeue(out var lookupItemIn)) {
+                    await this._Map(
+                        lookupItemIn.Value, itemLookup,
+                        this._NextSuccess, this._NextFailed,
+                        lookupItemIn.ExecutionContext, lookupItemIn.Cancellation).ConfigureAwait(false);
+                }
+            }
         } else {
-            throw new ArgumentException($"Duplicate key {key} for lookup value {itemLookup}");
+            throw new ArgumentException($"Duplicate key {keyLookup} for lookup value {itemLookup}");
         }
     }
 
@@ -81,31 +97,17 @@ public sealed class AKBLookup<TKey, TIn, TOut, TLookup>
     }
 
     private async Task onItemValue(TIn itemIn, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        /*
-                var key = this._GetItemKey(itemIn);
-
-                if (this._Lookup.TryGetValue(key, out var itemLookup)) {
-                    var itemOut = this._Map(itemIn, itemLookup);
-                    await this._ResultSinkNextSuccess.NextValue(itemOut, executionContext, cancellation).ConfigureAwait(false);
-                } else {
-                    if (this._ParameterSourceLookup.GetIsDone()) {
-                        await this._ResultSinkNextFailed.NextValue(itemIn, executionContext, cancellation).ConfigureAwait(false);
-                    } else {
-                        this._Queue.Enqueue(new (itemIn, executionContext, cancellation));
-                    }
-                }
-        */
-
         var key = this._GetItemKey(itemIn);
-
         if (this._Lookup.TryGetValue(key, out var itemLookup)) {
             await this._Map(
                 itemIn, itemLookup,
                 this._NextSuccess, this._InnerQueue,
                 executionContext, cancellation).ConfigureAwait(false);
         } else {
-            // keep order
-            this._Queue.Enqueue(new(itemIn, executionContext, cancellation));
+            // retry later if lookup is done
+            this._DictQueue
+                .GetOrAdd(key, static (_) => new())
+                .Enqueue(new(itemIn, executionContext, cancellation));
         }
     }
 
@@ -115,12 +117,14 @@ public sealed class AKBLookup<TKey, TIn, TOut, TLookup>
 
     private async Task onItemDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this._SourceLookup.GetIsDone()) {
-            await this._NextSuccess.NextDone(force, executionContext, cancellation).ConfigureAwait(false);
+            await this._InnerQueue.ProcessDone(force, executionContext, cancellation).ConfigureAwait(false);
         }
     }
 
     private Task onQueueValue(TIn itemQueue, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        this._Queue.Enqueue(new(itemQueue, executionContext, cancellation));
+        var key = this._GetItemKey(itemQueue);
+        this._DictQueue.GetOrAdd(key, static (_) => new())
+            .Enqueue(new(itemQueue, executionContext, cancellation));
         return Task.CompletedTask;
     }
 
@@ -128,24 +132,29 @@ public sealed class AKBLookup<TKey, TIn, TOut, TLookup>
         => this._NextSuccess.NextError(exception, executionContext, cancellation);
 
     private async Task onQueueDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        while (this._Queue.TryDequeue(out var lookupItemIn)) {
-            var key = this._GetItemKey(lookupItemIn.Value);
+        foreach(var kvp in this._DictQueue) {
+            this._DictQueue.Remove(kvp.Key, out _);
+            var key = kvp.Key;
+            var queue = kvp.Value;
             if (this._Lookup.TryGetValue(key, out var itemLookup)) {
-                await this._Map(
-                    lookupItemIn.Value, itemLookup,
-                    this._NextSuccess,
-                    this._NextFailed,
-                    lookupItemIn.ExecutionContext,
-                    lookupItemIn.Cancellation).ConfigureAwait(false);
+                while (queue.TryDequeue(out var lookupItemIn)) {
+                    await this._Map(
+                        lookupItemIn.Value, itemLookup,
+                        this._NextSuccess,
+                        this._NextFailed,
+                        lookupItemIn.ExecutionContext,
+                        lookupItemIn.Cancellation).ConfigureAwait(false);
+                }
             } else {
-                await this._NextFailed.NextValue(lookupItemIn.Value, lookupItemIn.ExecutionContext, lookupItemIn.Cancellation).ConfigureAwait(false);
+                while (queue.TryDequeue(out var lookupItemIn)) {
+                    await this._NextFailed.NextValue(lookupItemIn.Value, lookupItemIn.ExecutionContext, lookupItemIn.Cancellation).ConfigureAwait(false);
+                }
             }
+        }
+
+        if (this._SourceItem.GetIsDone()) {
+            await this._NextSuccess.NextDone(force: false, executionContext, cancellation).ConfigureAwait(false);
             await this._NextFailed.NextDone(force: false, executionContext, cancellation).ConfigureAwait(false);
-            if (this._SourceItem.GetIsDone()) {
-                await this._NextSuccess.NextDone(force: false, executionContext, cancellation).ConfigureAwait(false);
-            }
         }
     }
 }
-
-public record struct AKBLookupItem<T>(T Value, AKBExecutionContext ExecutionContext, CancellationToken Cancellation);

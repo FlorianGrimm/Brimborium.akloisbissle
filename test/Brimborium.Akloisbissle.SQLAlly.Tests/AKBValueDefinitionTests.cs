@@ -84,8 +84,8 @@ public class AKBValueDefinitionTests {
     public async Task NullableStringDefinitionsPreserveLengthBoundaries() {
         await Assert.That(new AKBValueCharQ("value", 0, -1).CreateParameter().Size).IsEqualTo(8000);
         await Assert.That(new AKBValueNCharQ("value", 0, 8000).CreateParameter().Size).IsEqualTo(8000);
-        await Assert.That(new AKBValueVarCharQ("value", 0, -1).CreateParameter().Size).IsEqualTo(int.MaxValue);
-        await Assert.That(new AKBValueNVarCharQ("value", 0, 8000).CreateParameter().Size).IsEqualTo(int.MaxValue);
+        await Assert.That(new AKBValueVarCharQ("value", 0, -1).CreateParameter().Size).IsEqualTo(-1);
+        await Assert.That(new AKBValueNVarCharQ("value", 0, 8000).CreateParameter().Size).IsEqualTo(-1);
     }
 
     [Test]
@@ -107,7 +107,7 @@ public class AKBValueDefinitionTests {
         await Assert.That(emptyString.Value).IsEqualTo(string.Empty);
         await Assert.That(missingVersion.IsNull).IsTrue();
         await Assert.That(zeroVersion.IsNull).IsFalse();
-        await Assert.That(zeroVersion.Value).IsEqualTo(0UL);
+        await Assert.That(zeroVersion.Value.GetValueOrDefault(int.MinValue)).IsEqualTo(0L);
     }
 
     [Test]

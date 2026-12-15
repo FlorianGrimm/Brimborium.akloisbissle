@@ -18,6 +18,7 @@ public sealed class AKBLookupConcurrentDictionary<TKey, TValue>
     public bool TryAdd(TKey key, TValue value) => this._DictLookup.TryAdd(key, value);
 
     public bool TryGetValue(TKey key, [MaybeNullWhen(false)] out TValue value) => this._DictLookup.TryGetValue(key, out value);
+    public bool ContainsKey(TKey key) => this._DictLookup.ContainsKey(key);
 }
 
 public static class AKBLookupConcurrentDictionaryExtension {

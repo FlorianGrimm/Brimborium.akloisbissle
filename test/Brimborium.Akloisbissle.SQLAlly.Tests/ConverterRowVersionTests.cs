@@ -9,7 +9,7 @@ public class ConverterRowVersionTests {
     [TUnit.Core.Arguments("8172635445362718", 0x8172635445362718UL, 0x81, 0x72, 0x63, 0x54, 0x45, 0x36, 0x27, 0x18, "gXJjVEU2Jxg=")]
     public async Task ConverterRowVersionTest(
         string rowVersionString,
-        long rowVersionLong,
+        ulong rowVersionULong,
         byte b0,
         byte b1,
         byte b2,
@@ -20,6 +20,8 @@ public class ConverterRowVersionTests {
         byte b7,
         string rowVersionBase64
         ) {
+        
+            long rowVersionLong = (long)rowVersionULong;
         byte[] rowVersionBytes = new byte[8] { b0, b1, b2, b3, b4, b5, b6, b7 };
 
         {
@@ -63,7 +65,7 @@ public class ConverterRowVersionTests {
     [TUnit.Core.Arguments("8172635445362718", 0x8172635445362718UL, 0x81, 0x72, 0x63, 0x54, 0x45, 0x36, 0x27, 0x18, "gXJjVEU2Jxg=")]
     public async Task TryConverterRowVersionTest(
         string rowVersionString,
-        long rowVersionLong,
+        ulong rowVersionULong,
         byte b0,
         byte b1,
         byte b2,
@@ -74,6 +76,7 @@ public class ConverterRowVersionTests {
         byte b7,
         string rowVersionBase64
         ) {
+        long rowVersionLong = (long)rowVersionULong;
         byte[] rowVersionBytes = new byte[8] { b0, b1, b2, b3, b4, b5, b6, b7 };
 
         {

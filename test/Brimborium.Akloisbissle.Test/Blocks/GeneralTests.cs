@@ -63,7 +63,7 @@ public class Test3001LogicService {
             var logItems = akbLogger.GetItems();
             await Assert.That(logItems).Count().IsGreaterThan(0);
 
-            var code = string.Join("+\r\n                ", logItems.Select(i => $"\"{i.Kind},{i.ConnectionPoint},{i.Value};\""));
+            // var code = string.Join("+\r\n                ", logItems.Select(i => $"\"{i.Kind},{i.ConnectionPoint},{i.Value};\""));
             var actual = string.Join("", logItems.Select(i => $"{i.Kind},{i.ConnectionPoint},{i.Value};"));
             await Assert.That(actual).IsEqualTo(
                 "ProcessValue,parameter,Test;" +

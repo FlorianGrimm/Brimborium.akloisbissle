@@ -48,16 +48,12 @@ public sealed class AKBBuffer<T>
 
     /// <inheritdoc />
     protected override async Task ProcessDoneInner(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        if (this.IsDone) {
-            // already done
-        } else {
-            this._ChannelWriter.Complete();
-            if (force && this._IsExecuteLoopRunning) {
-                this._CancellationTokenSource.CancelAfter(this._CancelDelayMS);
-            }
-            await this._TaskExecuteValue.ConfigureAwait(false);
-            await this.WriteDone(force, executionContext, cancellation).ConfigureAwait(false);
+        this._ChannelWriter.Complete();
+        if (force && this._IsExecuteLoopRunning) {
+            this._CancellationTokenSource.CancelAfter(this._CancelDelayMS);
         }
+        await this._TaskExecuteValue.ConfigureAwait(false);
+        await this.WriteDone(force, executionContext, cancellation).ConfigureAwait(false);
     }
 
     private readonly System.Threading.Lock _Lock = new();
