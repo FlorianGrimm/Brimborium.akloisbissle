@@ -93,17 +93,18 @@ public abstract class AKBBaseSourceSink<TIn, TOut>
     public virtual async Task ProcessDone(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (this.IsDone) { return; }
         var executeLock = this.ExecuteLock;
-        if (executeLock is { }) {
-            for (int loop = 0; loop < this.ExecuteLockCount; loop++) {
+        var executeLockCount = this.ExecuteLockCount;
+        if (executeLock is { } && 0 < executeLockCount) {
+            for (int loop = 0; loop < executeLockCount; loop++) {
                 await executeLock.WaitAsync(cancellation).ConfigureAwait(false);
             }
         }
         try {
             await this.ProcessDoneInner(force, executionContext, CancellationToken.None).ConfigureAwait(false);
         } finally {
-            if (executeLock is { }) {
-                for (int loop = 0; loop < this.ExecuteLockCount; loop++) {
-                    this.ExecuteLock.Release();
+            if (executeLock is { } && 0 < executeLockCount) {
+                for (int loop = 0; loop < executeLockCount; loop++) {
+                    executeLock.Release();
                 }
             }
         }

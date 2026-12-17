@@ -5,6 +5,15 @@
 /// </summary>
 /// <remarks>A nonpositive MaxDegreeOfParallelism is treated as 1 when creating the execution lock.</remarks>
 public class AKBBaseOptions {
+    public AKBBaseOptions() {
+
+    }
+    public AKBBaseOptions(AKBBaseOptions? options) {
+        if (options is { }) {
+            this.MaxDegreeOfParallelism = options.MaxDegreeOfParallelism;
+            this.ErrorAlsoDone = options.ErrorAlsoDone;
+        }
+    }
     /// <summary>
     /// Gets or sets the maximum number of concurrent operations.
     /// </summary>
