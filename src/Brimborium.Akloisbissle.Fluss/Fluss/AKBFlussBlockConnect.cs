@@ -1,32 +1,36 @@
 ﻿namespace Brimborium.Akloisbissle.Fluss;
 
-public partial class AKBFlussBlockConnecting<TOut>
+/// <summary>
+/// Represents a connection point for a downstream process block, managing connections and forwarding values, errors, and completion signals.
+/// </summary>
+/// <typeparam name="TOut">The type of values forwarded to the downstream connection.</typeparam>
+public partial class AKBFlussBlockConnect<TOut>
     : IAKBFlussBlockProcessConnectSource<TOut> {
     protected readonly string Name;
-    protected readonly IAKBLogger? Logger;
+    protected readonly AKBBlockLogger? BlockLogger;
 
     protected bool IsConnected;
     protected bool IsDone;
-    protected ImmutableList<AKBConnection<TOut>> ListNextBlock = ImmutableList<AKBConnection<TOut>>.Empty;
+    protected ImmutableList<IAKBConnection<TOut>> ListNextBlock = ImmutableList<IAKBConnection<TOut>>.Empty;
 
-    public AKBFlussBlockConnecting(
+    public AKBFlussBlockConnect(
         string name,
-        IAKBLogger? logger
+        AKBBlockLogger? blockLogger
         ) {
         this.Name = name;
-        this.Logger = logger;
+        this.BlockLogger = blockLogger;
     }
 
     public bool GetIsConnected() => this.IsConnected;
 
-    public AKBConnection<TOut> Connect(IAKBFlussBlockProcess<TOut> nextBlock) {
+    public IAKBConnection<TOut> Connect(IAKBFlussBlockProcess<TOut> nextBlock) {
         AKBConnection<TOut> result;
         lock (this) {
             bool wasEmpty = 0 == this.ListNextBlock.Count;
             result = new AKBConnection<TOut>(this, nextBlock);
             this.ListNextBlock = this.ListNextBlock.Add(result);
             this.IsConnected = true;
-            if (nextBlock is IAKBFlussBlockProcessConnectSink<TOut> sink) { 
+            if (nextBlock is IAKBFlussBlockProcessConnectSink<TOut> sink) {
                 sink.OnConnectedFrom(result);
             }
             this.InnerConnected(wasEmpty);
@@ -34,30 +38,26 @@ public partial class AKBFlussBlockConnecting<TOut>
         return result;
     }
 
-    public void Disconnect(IAKBFlussBlockProcess<TOut> nextBlock) {
+    public async ValueTask DisconnectAsync(IAKBConnection<TOut> connectionToDisconnect) {
+        IAKBConnection<TOut>? wasRemoved = default;
+        bool isEmpty = false;
         lock (this) {
-            bool wasRemoved = false;
-            foreach (var connection in this.ListNextBlock) {
-                if (connection is { }
-                    && ReferenceEquals(connection.NextBlock, nextBlock)) {
-                    this.ListNextBlock = this.ListNextBlock.Remove(connection);
-                    wasRemoved = true;
-                    if (nextBlock is IAKBFlussBlockProcessConnectSink<TOut> sink) { 
-                        sink.OnDisconnectedFrom(connection);
+            foreach (var currentConnection in this.ListNextBlock) {
+                if (currentConnection is { }
+                    && ReferenceEquals(currentConnection, connectionToDisconnect)) {
+                    this.ListNextBlock = this.ListNextBlock.Remove(currentConnection);
+                    wasRemoved = currentConnection;
+                    if (isEmpty = (this.ListNextBlock.Count == 0)) { 
+                        this.IsConnected = false;
                     }
                     break;
                 }
             }
-
-            if (wasRemoved) {
-                if (this.ListNextBlock.Count == 0) {
-                    this.IsConnected = false;
-                    this.InnerDisconnected(true);
-                } else {
-                    this.InnerDisconnected(false);
-                }
-            }
         }
+        if (wasRemoved is IAKBFlussBlockProcessConnectSink<TOut> sink) {
+            await sink.OnDisconnectedFromAsync(wasRemoved);
+        }
+
     }
 
     protected virtual void InnerConnected(bool isFirst) { }
@@ -80,8 +80,25 @@ public partial class AKBFlussBlockConnecting<TOut>
     }
 }
 
+public partial class AKBFlussBlockConnectAction<TOut>
+    : AKBFlussBlockConnect<TOut> {
+    public AKBFlussBlockConnectAction(
+        string name,
+        AKBBlockLogger? blockLogger
+        ):base(name, blockLogger) {
+    }
+
+    protected override void InnerConnected(bool isFirst) {
+        base.InnerConnected(isFirst);
+    }
+
+    protected override void InnerDisconnected(bool isLast) {
+        base.InnerDisconnected(isLast);
+    }
+}
+
 public static class AKBFlussBlockConnectingExtension {
-    extension<TOut>(ImmutableList<AKBConnection<TOut>> listNextBlock) {
+    extension<TOut>(ImmutableList<IAKBConnection<TOut>> listNextBlock) {
 
         public async Task NextValueAsync(TOut value, AKBExecutionContext executionContext, CancellationToken cancellation) {
             if (listNextBlock.Count == 0) {
@@ -217,3 +234,5 @@ public static class AKBFlussBlockConnectingExtension {
         }
     }
 }
+
+//

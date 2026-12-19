@@ -1,5 +1,10 @@
 ﻿namespace Brimborium.Akloisbissle.Fluss;
 
+/// <summary>
+/// Collects value, error, and completion log entries in memory.
+/// </summary>
+/// <remarks>Entries are timestamped with the configured time provider and stored in thread-safe chronological
+/// order.</remarks>
 public sealed class AKBLoggerToList : IAKBLogger {
 
     private readonly System.Threading.Lock _Lock = new();
@@ -8,13 +13,26 @@ public sealed class AKBLoggerToList : IAKBLogger {
 
     private readonly List<AKBLoggerItem> _Items = new();
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AKBLoggerToList"/> class with default values.
+    /// </summary>
     public AKBLoggerToList() : this(default, default) { }
 
+    /// <summary>
+    /// Initializes a new instance of the AKBLoggerToList class.
+    /// </summary>
+    /// <param name="timeProvider">The time provider used to obtain timestamps.</param>
+    /// <param name="loggerValueConverter">The converter used to convert logged values.</param>
     public AKBLoggerToList(System.TimeProvider? timeProvider, AKBLoggerValueConverter? loggerValueConverter) {
         this._TimeProvider = timeProvider ?? System.TimeProvider.System;
         this._LoggerValueConverter = loggerValueConverter ?? AKBLoggerValueConverter.GetInstance();
     }
 
+    /// <summary>
+    /// Gets the recorded logger items.
+    /// </summary>
+    /// <remarks>The returned list is independent of the internal item collection.</remarks>
+    /// <returns>A new list containing the recorded logger items.</returns>
     public List<AKBLoggerItem> GetItems() {
         List<AKBLoggerItem> result;
         using (this._Lock.EnterScope()) {
@@ -65,9 +83,23 @@ public sealed class AKBLoggerToList : IAKBLogger {
     }
 }
 
+/// <summary>
+/// Specifies the kind of item recorded by an AKB logger.
+/// </summary>
 public enum AKBLoggerItemKind {
+    /// <summary>
+    /// A value was logged.
+    /// </summary>
     Value,
+
+    /// <summary>
+    /// An error was logged.
+    /// </summary>
     Error,
+
+    /// <summary>
+    /// A completion event was logged.
+    /// </summary>
     Done
 }
 

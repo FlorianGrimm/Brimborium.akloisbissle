@@ -2,7 +2,7 @@
 
 public class AKBFlussBlockProcessFlatten<TIn, TOut>
         : AKBFlussBlockProcess<List<TIn>> {
-    public readonly AKBFlussBlockConnecting<TOut> Next;
+    public readonly AKBFlussBlockConnect<TOut> Next;
     private readonly Func<TIn, IAKBFlussBlockProcessConnectSource<TOut>, AKBExecutionContext, CancellationToken, Task> _NextValue;
     private readonly Func<Exception, IAKBFlussBlockProcessConnectSource<TOut>, AKBExecutionContext, CancellationToken, Task> _NextError;
     private readonly Func<bool, IAKBFlussBlockProcessConnectSource<TOut>, AKBExecutionContext, CancellationToken, Task> _NextDone;
@@ -11,19 +11,19 @@ public class AKBFlussBlockProcessFlatten<TIn, TOut>
         Func<Exception, IAKBFlussBlockProcess<TOut>, AKBExecutionContext, CancellationToken, Task>? nextError,
         Func<bool, IAKBFlussBlockProcess<TOut>, AKBExecutionContext, CancellationToken, Task>? nextDone,
         string name,
-        IAKBLogger? logger,
+        AKBBlockLogger? blockLogger,
         AKBBlockOptions? blockOptions
-        ) : base(name, logger, (blockOptions ?? AKBBlockOptions.Default).EnsureMinimumMaxDOP(1)) {
-        this.Next = new AKBFlussBlockConnecting<TOut>($"{name}.Next", logger);
+        ) : base(name, blockLogger, (blockOptions ?? AKBBlockOptions.Default).EnsureMinimumMaxDOP(1)) {
+        this.Next = new AKBFlussBlockConnect<TOut>($"{name}.Next", blockLogger);
         this._NextValue = nextValue;
         this._NextError = nextError ?? ((error, next, context, token) => next.NextErrorAsync(error, context, token));
         this._NextDone = nextDone ?? ((force, next, context, token) => next.NextDoneAsync(force, context, token));
     }
 
     public override async Task HandleNextValueAsync(List<TIn> value, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        using (AKBFlussBlockInterceptDone<TOut> next = new(
+        await using (AKBFlussBlockInterceptDone<TOut> next = new(
             this.Next,
-            $"{this.Name}.Foreach", this.Logger)) {
+            $"{this.Name}.Foreach", this.BlockLogger)) {
 
             foreach (var item in value) {
                 try {

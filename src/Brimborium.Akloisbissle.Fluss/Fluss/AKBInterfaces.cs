@@ -65,13 +65,13 @@ public interface IAKBFlussBlockConnectSource<TOut> {
     /// </summary>
     /// <param name="nextBlock">The processing block to connect.</param>
     /// <returns>The connection established between this source and <paramref name="nextBlock"/>.</returns>
-    AKBConnection<TOut> Connect(IAKBFlussBlockProcess<TOut> nextBlock);
+    IAKBConnection<TOut> Connect(IAKBFlussBlockProcess<TOut> nextBlock);
 
     /// <summary>
     /// Disconnects this source from a downstream processing block.
     /// </summary>
-    /// <param name="nextBlock">The processing block to disconnect.</param>
-    void Disconnect(IAKBFlussBlockProcess<TOut> nextBlock);
+    /// <param name="connectionToDisconnect">The connection to the processing block to disconnect.</param>
+    ValueTask DisconnectAsync(IAKBConnection<TOut> connectionToDisconnect);
 }
 
 /// <summary>
@@ -104,6 +104,18 @@ public interface IAKBFlussBlockProcessConnectSink<T> {
     /// <summary>
     /// Handles the removal of an upstream connection.
     /// </summary>
-    /// <param name="connection">The connection removed from the upstream source.</param>
-    void OnDisconnectedFrom(IAKBConnection<T> connection);
+    /// <param name="connectionToDisconnect">The connection removed from the upstream source.</param>
+    ValueTask OnDisconnectedFromAsync(IAKBConnection<T> connectionToDisconnect);
+}
+
+
+public interface IAKBConnection<TOut>
+    : IAKBFlussBlockProcess<TOut>
+    , IAsyncDisposable {
+    IAKBFlussBlockProcess<TOut> NextBlock { get; }
+
+    void SetNext(IAKBConnection<TOut> connection);
+    IAKBConnection<TOut>? GetNext();
+    void SetIsDisconnected();
+    bool GetIsDisconnected();
 }

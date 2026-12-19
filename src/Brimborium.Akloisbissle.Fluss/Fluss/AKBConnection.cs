@@ -1,35 +1,28 @@
 ﻿namespace Brimborium.Akloisbissle.Fluss;
 
-public interface IAKBConnection<TOut>
-    : IAKBFlussBlockProcess<TOut>
-    , IDisposable {
-    void SetNext(IAKBConnection<TOut> connection);
-    IAKBConnection<TOut>? GetNext();
-    void SetIsDisconnected();
-    bool GetIsDisconnected();
-}
 
 public sealed class AKBConnection<TOut>
     : IAKBConnection<TOut> {
-    public readonly AKBFlussBlockConnecting<TOut> Source;
-    public readonly IAKBFlussBlockProcess<TOut> NextBlock;
+    public AKBFlussBlockConnect<TOut> Source { get; }
+    public IAKBFlussBlockProcess<TOut> NextBlock { get; }
 
     private bool _IsDisposed;
     private bool _IsDone;
 
     public AKBConnection(
-        AKBFlussBlockConnecting<TOut> source,
+        AKBFlussBlockConnect<TOut> source,
         IAKBFlussBlockProcess<TOut> nextBlock) {
         this.Source = source;
         this.NextBlock = nextBlock;
     }
-    public void Dispose() {
+
+
+    public async ValueTask DisposeAsync() {
         if (this._IsDisposed) {
             return;
         } else {
             this._IsDone = this._IsDisposed = true;
-
-            this.Source.Disconnect(this.NextBlock);
+            await this.Source.DisconnectAsync(this);
         }
     }
 

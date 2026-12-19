@@ -1,14 +1,49 @@
 ﻿namespace Brimborium.Akloisbissle.Fluss;
 
-public interface IAKBLogger {
+/// <summary>
+/// Provides methods for reporting values, errors, and completion events from an Akloisbissle execution.
+/// </summary>
+public interface IAKBLogger
+{
+    /// <summary>
+    /// Records a value associated with a connection point and execution context.
+    /// </summary>
+    /// <typeparam name="T">The type of the value to record.</typeparam>
+    /// <param name="value">The value to record.</param>
+    /// <param name="connectionPointName">The name of the connection point that produced or received the value.</param>
+    /// <param name="executionContextId">The identifier of the execution context associated with the value.</param>
     void LogValue<T>(T value, string connectionPointName, string executionContextId);
-    void LogError(System.Exception error, string connectionPointName, string conexecutionContextIdtextId);
+
+    /// <summary>
+    /// Records an error associated with a connection point and execution context.
+    /// </summary>
+    /// <param name="error">The exception that occurred.</param>
+    /// <param name="connectionPointName">The name of the connection point where the error occurred.</param>
+    /// <param name="executionContextId">The identifier of the execution context associated with the error.</param>
+    void LogError(System.Exception error, string connectionPointName, string executionContextId);
+
+    /// <summary>
+    /// Records that processing has completed.
+    /// </summary>
+    /// <param name="force">Whether completion should be recorded even if the normal completion conditions are not met.</param>
+    /// <param name="connectionPointName">The name of the connection point that completed.</param>
+    /// <param name="executionContextId">The identifier of the execution context associated with the completion.</param>
     void LogDone(bool force, string connectionPointName, string executionContextId);
 }
 
+/// <summary>
+/// Publishes log entries to multiple configured loggers.
+/// </summary>
 public sealed class AKBLoggerPublish : IAKBLogger {
+    /// <summary>
+    /// Gets or sets the loggers used by the application.
+    /// </summary>
     public IAKBLogger[] ListLogger;
 
+    /// <summary>
+    /// Initializes a new instance of the AKBLoggerPublish class with the specified loggers.
+    /// </summary>
+    /// <param name="listLogger">The loggers to publish.</param>
     public AKBLoggerPublish(IEnumerable<IAKBLogger> listLogger) {
         this.ListLogger = listLogger.ToArray();
     }

@@ -1,20 +1,26 @@
 ﻿namespace Brimborium.Akloisbissle.Fluss;
 
 public sealed class AKBFlussBlockInterceptDone<TOut>
-    : IAKBConnection<TOut>
-    , IDisposable {
-    private readonly AKBFlussBlockConnecting<TOut> _NextBlockConnecting;
+    : IAKBConnection<TOut> {
+    private readonly AKBFlussBlockConnect<TOut> _NextBlockConnecting;
     private readonly string _Name;
-    private readonly IAKBLogger? _Logger;
+    private readonly AKBBlockLogger? _Logger;
 
     private bool _IsDone;
 
     public AKBFlussBlockInterceptDone(
-        AKBFlussBlockConnecting<TOut> next,
-        string name, IAKBLogger? logger) {
+        AKBFlussBlockConnect<TOut> next,
+        string name, 
+        AKBBlockLogger? blockLogger
+        ) {
         this._NextBlockConnecting = next;
         this._Name = name;
-        this._Logger = logger;
+        this._Logger = blockLogger;
+    }
+    public IAKBFlussBlockProcess<TOut> NextBlock => _NextBlockConnecting;
+    public ValueTask DisposeAsync() {
+        this._IsDone = true;
+        return ValueTask.CompletedTask;
     }
 
     public void Dispose() {
@@ -52,6 +58,9 @@ public sealed class AKBFlussBlockInterceptDone<TOut>
     void IAKBConnection<TOut>.SetNext(IAKBConnection<TOut> connection) { this._AKBConnectionNext = connection; }
 
     private bool _AKBConnectionIsDisconnected;
+
+
     bool IAKBConnection<TOut>.GetIsDisconnected() { return this._AKBConnectionIsDisconnected; }
     void IAKBConnection<TOut>.SetIsDisconnected() { this._AKBConnectionIsDisconnected = true; }
+
 }
