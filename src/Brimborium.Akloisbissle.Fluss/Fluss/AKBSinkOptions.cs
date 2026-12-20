@@ -1,23 +1,23 @@
 ﻿namespace Brimborium.Akloisbissle.Fluss;
 
-public record class AKBBlockOptions(
+public record class AKBSinkOptions(
     bool OnErrorSetDone,
     int MaxDegreeOfParallelism
     ) {
 
-    public static AKBBlockOptions Default { get { return Nested.Instance; } }
+    public static AKBSinkOptions Default { get { return Nested.Instance; } }
 
     private class Nested {
         // Explicit static constructor to tell C# compiler
         // not to mark type as beforefieldinit
         static Nested() { }
 
-        internal static readonly AKBBlockOptions Instance = new AKBBlockOptions(
+        internal static readonly AKBSinkOptions Instance = new AKBSinkOptions(
             OnErrorSetDone: false,
             MaxDegreeOfParallelism: System.Environment.ProcessorCount);
     }
 
-    public AKBBlockOptions EnsureMinimumMaxDOP(
+    public AKBSinkOptions EnsureMinimumMaxDOP(
         int minimumMaxDegreeOfParallelism
         ) {
         if (this.MaxDegreeOfParallelism < minimumMaxDegreeOfParallelism) {
@@ -27,3 +27,5 @@ public record class AKBBlockOptions(
         }
     }
 }
+
+//

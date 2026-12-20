@@ -8,8 +8,8 @@ public sealed class AKBBlockLogger : IAKBLogger {
     private readonly IAKBLogger? _AKBLogger;
 
     public AKBBlockLogger(
-        ILogger? MSLogger,
-        IAKBLogger? AKBLogger
+        ILogger? MSLogger = default,
+        IAKBLogger? AKBLogger = default
         ) {
         this._MSLogger = MSLogger;
         this._AKBLogger = AKBLogger;
