@@ -12,13 +12,15 @@ public readonly struct AKBMaxDegreeOfParallelism {
     /// Gets the configured maximum degree of parallelism.
     /// Values less than or equal to zero indicate that no limit is applied.
     /// </summary>
-    public readonly int Value;
+    public readonly int ValueDOP;
 
     /// <summary>
     /// Gets the semaphore used to enforce the limit, or <see langword="null"/>
     /// when the limit is disabled.
     /// </summary>
-    public readonly System.Threading.SemaphoreSlim? Lock;
+    public readonly System.Threading.SemaphoreSlim? LockValue;
+
+    public readonly System.Threading.SemaphoreSlim? LockDone;
 
     /// <summary>
     /// Initializes a limiter with the specified maximum degree of parallelism.
@@ -28,12 +30,24 @@ public readonly struct AKBMaxDegreeOfParallelism {
     /// zero disable the limit.
     /// </param>
     public AKBMaxDegreeOfParallelism(int value) {
-        this.Value = value;
+        this.ValueDOP = value;
         if (value <= 0) {
-            this.Lock = null;
+            this.LockValue = null;
+            this.LockDone = null;
         } else {
-            this.Lock = new System.Threading.SemaphoreSlim(value, value);
+            this.LockValue = new(value, value);
+            this.LockDone = new(1, 1);
         }
+    }
+
+    public AKBMaxDegreeOfParallelism(
+            int valueDOP,
+            System.Threading.SemaphoreSlim? lockValue,
+            System.Threading.SemaphoreSlim? lockDone
+        ) {
+        this.ValueDOP = valueDOP;
+        this.LockValue = lockValue;
+        this.LockDone = lockDone;
     }
 
     /// <summary>
@@ -42,11 +56,18 @@ public readonly struct AKBMaxDegreeOfParallelism {
     /// <param name="cancellation">A token used to cancel the wait.</param>
     /// <returns>A task that completes when permission is granted or the limit is disabled.</returns>
     /// <exception cref="OperationCanceledException">The wait was canceled.</exception>
-    public Task WaitValueAsync(CancellationToken cancellation) {
-        if (this.Lock is { } lockObj) {
-            return lockObj.WaitAsync(cancellation);
+    public async Task<AKBMaxDegreeOfParallelismOneValue> WaitValueAsync(CancellationToken cancellation) {
+        if (this.LockValue is { } lockValue
+            && this.LockDone is { } lockDone) {
+            await lockDone.WaitAsync(cancellation).ConfigureAwait(false);
+            try {
+                await lockValue.WaitAsync(cancellation).ConfigureAwait(false);
+            } finally {
+                lockDone.Release();
+            }
+            return new AKBMaxDegreeOfParallelismOneValue(lockValue);
         } else {
-            return Task.CompletedTask;
+            return new AKBMaxDegreeOfParallelismOneValue(default);
         }
     }
 
@@ -57,8 +78,17 @@ public readonly struct AKBMaxDegreeOfParallelism {
     /// Call this after a successful <see cref="WaitValueAsync"/> when the operation is done.
     /// </remarks>
     public void ReleaseValue() {
-        if (this.Lock is { } lockObj) {
-            lockObj.Release();
+        if (this.LockValue is { } lockValue) {
+            lockValue.Release();
+        }
+    }
+
+    public async Task<AKBMaxDegreeOfParallelismConnectOrDone> WaitConnectOrDoneAsync(CancellationToken cancellation) {
+        if (this.LockDone is { } lockDone) {
+            await lockDone.WaitAsync(cancellation).ConfigureAwait(false);
+            return new(lockDone);
+        } else {
+            return new(default);
         }
     }
 
@@ -69,37 +99,90 @@ public readonly struct AKBMaxDegreeOfParallelism {
     /// <returns>A task that completes when all permits have been acquired or the limit is disabled.</returns>
     /// <remarks>
     /// If canceled while waiting, any permits acquired by this call are released before the
-    /// cancellation is propagated. After this method completes, call <see cref="ReleaseDone"/>
+    /// cancellation is propagated. After this method completes, call <see cref="ReleaseValueAndDone"/>
     /// to make the permits available again.
     /// </remarks>
     /// <exception cref="OperationCanceledException">The wait was canceled.</exception>
-    public async Task WaitDoneAsync(CancellationToken cancellation) {
-        if (this.Lock is { } lockObj) {
+    public async Task<AKBMaxDegreeOfParallelismAllValue> WaitAllValueAsync(CancellationToken cancellation) {
+        var valueDOP = this.ValueDOP;
+        if (this.LockValue is { } lockValue
+            && 0 < valueDOP) {
             int cntWait = 0;
             try {
-                for (int idx = 0; idx < this.Value; idx++) {
-                    await lockObj.WaitAsync(cancellation);
+                for (int idx = 0; idx < this.ValueDOP; idx++) {
+                    await lockValue.WaitAsync(cancellation);
                     cntWait++;
                 }
-            } catch (System.Exception error) {
+                return new AKBMaxDegreeOfParallelismAllValue(valueDOP, lockValue);
+            } catch {
                 if (0 < cntWait) {
                     for (int i = 0; i < cntWait; i++) {
-                        lockObj.Release();
+                        lockValue.Release();
                     }
                 }
                 throw;
             }
+        } else {
+            return new AKBMaxDegreeOfParallelismAllValue(0, default);
         }
     }
 
     /// <summary>
-    /// Releases all permits acquired by a completed <see cref="WaitDoneAsync"/> call.
+    /// Releases all permits acquired by a completed <see cref="WaitAllValueAsync"/> call.
     /// </summary>
-    public void ReleaseDone() {
-        if (this.Lock is { } lockObj) {
-            for (int i = 0; i < this.Value; i++) {
-                lockObj.Release();
+    public void ReleaseValueAndDone() {
+        var valueDOP = this.ValueDOP;
+        if (this.LockValue is { } lockValue
+            && this.LockDone is { } lockDone
+            && 0 < valueDOP) {
+            for (int i = 0; i < valueDOP; i++) {
+                lockValue.Release();
+            }
+        }
+    }
+
+    public static void Dispose(ref AKBMaxDegreeOfParallelism instance) {
+        using (var v = instance.LockValue) {
+            using (var d = instance.LockDone) {
+                instance = new(0, default, default);
             }
         }
     }
 }
+
+public record struct AKBMaxDegreeOfParallelismConnectOrDone(
+    System.Threading.SemaphoreSlim? LockDone
+    ) : IDisposable {
+
+    public void Dispose() {
+        if (this.LockDone is { } lockDone) {
+            lockDone.Release();
+        }
+    }
+}
+
+public record struct AKBMaxDegreeOfParallelismOneValue(
+    System.Threading.SemaphoreSlim? LockValue
+    ) : IDisposable {
+    public void Dispose() {
+        if (this.LockValue is { } lockValue) {
+            lockValue.Release();
+        }
+    }
+}
+
+public record struct AKBMaxDegreeOfParallelismAllValue(
+    int ValueDOP,
+    System.Threading.SemaphoreSlim? LockValue
+    ) : IDisposable {
+    public void Dispose() {
+        var valueDOP = this.ValueDOP;
+        if (this.LockValue is { } lockValue
+            && 0 < valueDOP) {
+            for (int i = 0; i < valueDOP; i++) {
+                lockValue.Release();
+            }
+        }
+    }
+}
+//

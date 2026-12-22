@@ -8,14 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="AKBFlussBlockConnectTests.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="AKBFlussBlockConnectTests.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="TUnit" />
   </ItemGroup>
 

@@ -1,0 +1,64 @@
+﻿namespace Brimborium.Akloisbissle.Fluss;
+
+public class AKBFlussIfTests {
+    [Test]
+    public async Task AKBFlussIfTrue() {
+        AKBLoggerToList loggerToList = new();
+        AKBExecutionContext executionContext = new(akbLogger: loggerToList, contextId: default);
+        AKBBlockLogger blockLogger = new();
+        AKBFlussPlug<int> input = new(nameof(input), blockLogger, AKBFlussPlugOptions.Cpu);
+        AKBFlussIf<int, int> sut = new(
+            static async (value, e, n, c) => {
+                if (value % 2 == 0) {
+                    await n.NextTrue.NextValueAsync(value, e, c).ConfigureAwait(false);
+                } else {
+                    await n.NextFalse.NextValueAsync(value, e, c).ConfigureAwait(false);
+                }
+            },
+            default,
+            default,
+        nameof(sut), blockLogger, AKBFlussPlugOptions.Cpu);
+        AKBFlussResultLast<int> caseTrue = new(default, nameof(caseTrue), blockLogger, AKBFlussPlugOptions.Cpu);
+        AKBFlussResultLast<int> caseFalse = new(default, nameof(caseFalse), blockLogger, AKBFlussPlugOptions.Cpu);
+
+        var connectioninput = input.Connect(sut);
+        var connectiontrue = sut.NextTrue.Connect(caseTrue);
+        var connectionfalse = sut.NextFalse.Connect(caseFalse);
+
+        await Assert.That(input.HasSourceConnection()).IsFalse();
+        await Assert.That(input.HasTargetConnection()).IsTrue();
+        await Assert.That(caseTrue.HasSourceConnection()).IsTrue();
+        await Assert.That(caseTrue.HasTargetConnection()).IsFalse();
+        await Assert.That(caseFalse.HasSourceConnection()).IsTrue();
+        await Assert.That(caseFalse.HasTargetConnection()).IsFalse();
+        await Assert.That(connectioninput.IsDone).IsFalse();
+        await Assert.That(connectiontrue.IsDone).IsFalse();
+        await Assert.That(connectionfalse.IsDone).IsFalse();
+
+        await input.NextDoneAsync(false, executionContext, CancellationToken.None).ConfigureAwait(false);
+
+        await Assert.That(input.HasSourceConnection()).IsFalse();
+        await Assert.That(input.HasTargetConnection()).IsFalse();
+        await Assert.That(caseTrue.HasSourceConnection()).IsFalse();
+        await Assert.That(caseTrue.HasTargetConnection()).IsFalse();
+        await Assert.That(caseFalse.HasSourceConnection()).IsFalse();
+        await Assert.That(caseFalse.HasTargetConnection()).IsFalse();
+        await Assert.That(connectioninput.IsDone).IsTrue();
+        await Assert.That(connectiontrue.IsDone).IsTrue();
+        await Assert.That(connectionfalse.IsDone).IsTrue();
+
+
+        await input.NextDoneAsync(false, executionContext, CancellationToken.None).ConfigureAwait(false);
+
+        await Assert.That(input.HasSourceConnection()).IsFalse();
+        await Assert.That(input.HasTargetConnection()).IsFalse();
+        await Assert.That(caseTrue.HasSourceConnection()).IsFalse();
+        await Assert.That(caseTrue.HasTargetConnection()).IsFalse();
+        await Assert.That(caseFalse.HasSourceConnection()).IsFalse();
+        await Assert.That(caseFalse.HasTargetConnection()).IsFalse();
+        await Assert.That(connectioninput.IsDone).IsTrue();
+        await Assert.That(connectiontrue.IsDone).IsTrue();
+        await Assert.That(connectionfalse.IsDone).IsTrue();
+    }
+}
+

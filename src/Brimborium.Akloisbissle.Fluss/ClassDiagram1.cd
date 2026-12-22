@@ -1,0 +1,74 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="Brimborium.Akloisbissle.Fluss.AKBFlussIf&lt;TIn, TOut&gt;">
+    <Position X="4.5" Y="10.25" Width="2.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAABAAAAAAAAAAAAAIgIAAAAAQgAAAAAAEEAIAAIA=</HashCode>
+      <FileName>Fluss\AKBFlussIf.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Brimborium.Akloisbissle.Fluss.AKBFlussPlugBase&lt;TIn, TOut&gt;" Collapsed="true">
+    <Position X="4.5" Y="8.75" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AAAAAIAAAEAAAAAAAAAAgAAAAAAAhAAAAAAAEAAAAAA=</HashCode>
+      <FileName>Fluss\AKBFlussPlugBase.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="Brimborium.Akloisbissle.Fluss.AKBFlussPlugProcessReceiver&lt;TIn&gt;">
+    <Position X="4.75" Y="3.5" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAIAAAGAAAAAEAAAAgIAAAAAAhAAAAAAAEAAAAAA=</HashCode>
+      <FileName>Fluss\AKBFlussPlugBase.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="Brimborium.Akloisbissle.Fluss.AKBFlussPlugBase">
+    <Position X="5" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAABCAAAAAAABABAAAAQB4EAAAAhAAAAAAAAAAABAA=</HashCode>
+      <FileName>Fluss\AKBFlussPlugBase.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Field Name="FirstSourceConnection" />
+      <Field Name="FirstTargetConnection" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="Brimborium.Akloisbissle.Fluss.AKBConnectionBase">
+    <Position X="1.5" Y="0.5" Width="1.5" />
+    <Members>
+      <Field Name="_IsDone" Hidden="true" />
+    </Members>
+    <TypeIdentifier>
+      <HashCode>AAAAACAAAAAAAAAAAAAAgAAEAAAAAIAAAIAAACAAAAA=</HashCode>
+      <FileName>Fluss\AKBConnection.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Field Name="NextSourceConnection" />
+      <Field Name="NextTargetConnection" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="Brimborium.Akloisbissle.Fluss.AKBConnection&lt;TValue&gt;">
+    <Position X="1.5" Y="3.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAoAAAkAAAAAAAAAAACAAAAAABAAIEAAAAAAAAAA=</HashCode>
+      <FileName>Fluss\AKBConnection.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Interface Name="Brimborium.Akloisbissle.Fluss.IAKBProcess&lt;TOut&gt;">
+    <Position X="8" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAIEAAAAAAAAAA=</HashCode>
+      <FileName>Fluss\AKBInterfaces.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Interface Name="Brimborium.Akloisbissle.Fluss.IAKBProcessReceiver&lt;TIn&gt;" Collapsed="true">
+    <Position X="9.75" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAIAAAEAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Fluss\AKBInterfaces.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Font Name="Cascadia Code" Size="10" />
+</ClassDiagram>

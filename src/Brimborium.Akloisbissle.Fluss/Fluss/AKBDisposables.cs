@@ -12,13 +12,13 @@ public sealed class AKBAsyncDisposables : IAsyncDisposable, IDisposable {
         }
     }
 
-    private async Task Dispose(bool disposing) {
+    private void Dispose(bool disposing) {
         if (disposing) {
             while (0 < this._ListDisposable.Count) {
                 var index = this._ListDisposable.Count - 1;
                 var disposable = this._ListDisposable[index];
                 this._ListDisposable.RemoveAt(index);
-                await disposable.DisposeAsync();
+                disposable.DisposeAsync().GetAwaiter().GetResult();
             }
         } else {
             this._ListDisposable.Clear();
@@ -26,7 +26,7 @@ public sealed class AKBAsyncDisposables : IAsyncDisposable, IDisposable {
     }
 
     ~AKBAsyncDisposables() {
-        if (0 < this._ListDisposable.Count) { 
+        if (0 < this._ListDisposable.Count) {
             this.Dispose(disposing: false);
         }
     }
@@ -43,7 +43,7 @@ public sealed class AKBAsyncDisposables : IAsyncDisposable, IDisposable {
         return this;
     }
 
-    public AKBAsyncDisposables AddRange(IEnumerable<IAsyncDisposable> disposables) { 
+    public AKBAsyncDisposables AddRange(IEnumerable<IAsyncDisposable> disposables) {
         this._ListDisposable.AddRange(disposables);
         return this;
     }
@@ -54,7 +54,7 @@ public sealed class AKBDisposables : IDisposable {
     private readonly List<IDisposable> _ListDisposable = new();
 
 
-    private async Task Dispose(bool disposing) {
+    private void Dispose(bool disposing) {
         if (disposing) {
             while (0 < this._ListDisposable.Count) {
                 var index = this._ListDisposable.Count - 1;
@@ -90,7 +90,7 @@ public sealed class AKBDisposables : IDisposable {
 
 
 public static class AKBDisposablesExtension {
-    extension<TDisposable>(TDisposable disposable) where TDisposable:IDisposable{ 
+    extension<TDisposable>(TDisposable disposable) where TDisposable : IDisposable {
         public TDisposable DisposeWith(AKBDisposables disposables) {
             disposables.Add(disposable);
             return disposable;

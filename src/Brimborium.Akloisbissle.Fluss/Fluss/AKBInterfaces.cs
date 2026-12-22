@@ -3,15 +3,16 @@
 /// <summary>
 /// /
 /// </summary>
-/// <typeparam name="TValue"></typeparam>
-public interface IAKBProcess<TValue> {
+/// <typeparam name="TOut"></typeparam>
+public interface IAKBProcess<TOut> {
     /// <summary>
     /// Processes the next value.
     /// </summary>
     /// <param name="value">The value to process.</param>
+    /// <param name="executionContext">The context associated with the flow execution.</param>
     /// <param name="cancellation">A token used to cancel processing.</param>
     /// <returns>A task that represents the asynchronous processing operation.</returns>
-    Task NextValueAsync(TValue value, CancellationToken cancellation);
+    Task NextValueAsync(TOut value, AKBExecutionContext executionContext, CancellationToken cancellation);
 
     /// <summary>
     /// Processes an error emitted by an upstream block.
@@ -20,7 +21,7 @@ public interface IAKBProcess<TValue> {
     /// <param name="executionContext">The context associated with the flow execution.</param>
     /// <param name="cancellation">A token used to cancel processing.</param>
     /// <returns>A task that represents the asynchronous error-processing operation.</returns>
-    Task NextErrorAsync(System.Exception error, CancellationToken cancellation);
+    Task NextErrorAsync(System.Exception error, AKBExecutionContext executionContext, CancellationToken cancellation);
 
     /// <summary>
     /// Signals that upstream processing is complete.
@@ -32,7 +33,41 @@ public interface IAKBProcess<TValue> {
     /// <param name="executionContext">The context associated with the flow execution.</param>
     /// <param name="cancellation">A token used to cancel processing.</param>
     /// <returns>A task that represents the asynchronous completion operation.</returns>
-    Task NextDoneAsync(bool force, CancellationToken cancellation);
+    Task NextDoneAsync(bool force, AKBExecutionContext executionContext, CancellationToken cancellation);
+
+}
+
+
+public interface IAKBProcessReceiver<TIn> {
+    /// <summary>
+    /// Processes the next value.
+    /// </summary>
+    /// <param name="value">The value to process.</param>
+    /// <param name="executionContext">The context associated with the flow execution.</param>
+    /// <param name="cancellation">A token used to cancel processing.</param>
+    /// <returns>A task that represents the asynchronous processing operation.</returns>
+    Task OnNextValueAsync(TIn value, AKBExecutionContext executionContext, CancellationToken cancellation);
+
+    /// <summary>
+    /// Processes an error emitted by an upstream block.
+    /// </summary>
+    /// <param name="error">The exception describing the upstream error.</param>
+    /// <param name="executionContext">The context associated with the flow execution.</param>
+    /// <param name="cancellation">A token used to cancel processing.</param>
+    /// <returns>A task that represents the asynchronous error-processing operation.</returns>
+    Task OnNextErrorAsync(System.Exception error, AKBExecutionContext executionContext, CancellationToken cancellation);
+
+    /// <summary>
+    /// Signals that upstream processing is complete.
+    /// </summary>
+    /// <param name="force">
+    /// <see langword="true"/> to force completion; otherwise, <see langword="false"/>
+    /// to complete normally.
+    /// </param>
+    /// <param name="executionContext">The context associated with the flow execution.</param>
+    /// <param name="cancellation">A token used to cancel processing.</param>
+    /// <returns>A task that represents the asynchronous completion operation.</returns>
+    Task OnNextDoneAsync(bool force, AKBExecutionContext executionContext, CancellationToken cancellation);
 
 }
 
