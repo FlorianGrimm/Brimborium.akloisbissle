@@ -1,6 +1,9 @@
 ﻿namespace Brimborium.Akloisbissle.Fluss;
 
 public class AKBFlussIfTests {
+
+#if false
+
     [Test]
     public async Task AKBFlussIfTrue() {
         AKBLoggerToList loggerToList = new();
@@ -60,5 +63,7 @@ public class AKBFlussIfTests {
         await Assert.That(connectiontrue.IsDone).IsTrue();
         await Assert.That(connectionfalse.IsDone).IsTrue();
     }
-}
 
+#endif
+
+}

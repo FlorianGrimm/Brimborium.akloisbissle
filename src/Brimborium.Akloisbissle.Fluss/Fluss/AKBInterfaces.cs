@@ -34,7 +34,6 @@ public interface IAKBProcess<TOut> {
     /// <param name="cancellation">A token used to cancel processing.</param>
     /// <returns>A task that represents the asynchronous completion operation.</returns>
     Task NextDoneAsync(bool force, AKBExecutionContext executionContext, CancellationToken cancellation);
-
 }
 
 

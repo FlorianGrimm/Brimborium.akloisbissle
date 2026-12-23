@@ -25,10 +25,12 @@ public sealed class AKBFlussIf<TIn, TOut>
         this._FnHandleOnDone = fnHandleOnDone;
 
         this.NextTrue = new($"{name}.True", blockLogger, AKBFlussPlugOptions.Zero);
-        this.ConnectTrue = this.Connect(this.NextTrue);
-
+        //this.ConnectTrue = this.Connect(this.NextTrue);
+        this.ConnectTrue = default!;
+#warning HERE
         this.NextFalse = new($"{name}.False", blockLogger, AKBFlussPlugOptions.Zero);
-        this.ConnectFalse = this.Connect(this.NextFalse);
+        //this.ConnectFalse = this.Connect(this.NextFalse);
+        this.ConnectFalse = default!;
     }
 
     public override async Task HandleOnNextValueAsync(TIn value, AKBExecutionContext executionContext, CancellationToken cancellation) {

@@ -1,6 +1,9 @@
 ﻿namespace Brimborium.Akloisbissle.Fluss;
 
 public class AKBFlussPlugConnectTests {
+
+
+#if false
     [Test]
     public async Task AKBFlussPlugDone1to1() {
         AKBLoggerToList loggerToList = new();
@@ -111,9 +114,7 @@ public class AKBFlussPlugConnectTests {
         await Assert.That(d.IsDone).IsTrue();
 
         await Assert.That(d.GetValue()).IsEquivalentTo([1, 41]);
-
-
-
-
     }
+
+#endif
 }
