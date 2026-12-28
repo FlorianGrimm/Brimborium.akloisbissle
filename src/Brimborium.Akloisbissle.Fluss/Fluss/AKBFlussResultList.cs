@@ -7,9 +7,9 @@ public sealed class AKBFlussResultList<TValue>
     private readonly Func<TValue, Task>? _OnChanged;
 
     public AKBFlussResultList(
-        Func<TValue, Task>? onChanged,
         string name,
-        AKBBlockLogger blockLogger
+        AKBBlockLogger blockLogger,
+        Func<TValue, Task>? onChanged
         ) : base(name, blockLogger) {
         this._OnChanged = onChanged;
         this._Value.SetValue(this._ValueList);

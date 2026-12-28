@@ -64,9 +64,11 @@ public sealed class AKBFlussPlug<TValue>
             if (lockScope.NeedsProcessDone()) {
                 if (this._Next is { } next) {
                     if (this._OnDone is { } onDone) {
-                        lockScope.SetProcessDoneTask(() => onDone(next, executionContext, cancellation));
+                        lockScope.SetProcessDoneTask(
+                            () => onDone(next, executionContext, cancellation));
                     } else {
-                        lockScope.SetProcessDoneTask(() => next.ProcessDoneAsync(executionContext, cancellation));
+                        lockScope.SetProcessDoneTask(
+                            () => next.ProcessDoneAsync(executionContext, cancellation));
                     }
                 } else {
                     lockScope.SetProcessDoneTask(() => Task.CompletedTask);
@@ -91,12 +93,16 @@ public sealed class AKBFlussPlug<TValue>
 
 
     private AKBFlussProcessSource<TValue>? GetNext() {
-        using (this.LockDone.EnterLockScope(out var processMode)) {
-            if (processMode.IsRunning()) {
-                return (this._Next ??= new(this.Name, this.BlockLogger, this.LockDone));
+        using (this.LockDone.Lock.EnterScope()) {
+            if (this._Next is { } next) {
+                return next;
             } else {
-                return null;
+                return this._Next = new($"{this.Name}.Next", this.BlockLogger, null);
             }
+            //if (this.LockDone.ProcessMode.IsRunning()) {
+            //} else {
+            //    return null;
+            //}
         }
 
     }
@@ -109,7 +115,7 @@ public sealed class AKBFlussPlug<TValue>
         } else {
             var listIncomingConnection = this._ListIncomingConnection;
             foreach (var item in listIncomingConnection) {
-                if (item.GetIsDone()) {
+                if (item.ProcessMode.IsCompletedOrFinished()) {
                     using (this.LockDone.Lock.EnterScope()) {
                         this._ListIncomingConnection = this._ListIncomingConnection.Remove(item);
                     }
@@ -117,7 +123,7 @@ public sealed class AKBFlussPlug<TValue>
                     return true;
                 }
             }
-            return true;
+            return false;
         }
     }
 

@@ -8,7 +8,7 @@ public class AKBFlussProcessSource<TValue>
     : AKBFlussProcess
     , IAKBFlussProcessSource<TValue>
     , IAKBFlussProcess<TValue> {
-    protected ImmutableArray<IAKBFlussConnection<TValue>> ListTarget;
+    protected ImmutableArray<IAKBFlussConnection<TValue>> ListOutgoingConnection;
 
     /// <summary>
     /// /
@@ -21,7 +21,7 @@ public class AKBFlussProcessSource<TValue>
         AKBBlockLogger blockLogger,
         AKBFlussExecutionDone? lockDone
         ) : base(name, blockLogger, lockDone) {
-        this.ListTarget = ImmutableArray<IAKBFlussConnection<TValue>>.Empty;
+        this.ListOutgoingConnection = ImmutableArray<IAKBFlussConnection<TValue>>.Empty;
         this.LockDone = lockDone ?? new();
     }
 
@@ -36,12 +36,12 @@ public class AKBFlussProcessSource<TValue>
 
     /// <inheritdoc/>
     public async Task ProcessValueAsyncAlreadyLocked(TValue value, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        var listTarget = this.ListTarget;
+        var listTarget = this.ListOutgoingConnection;
         foreach (var target in listTarget) {
             if (target is IAKBFlussProcess process) {
-                if (process.GetIsDone()) {
+                if (process.ProcessMode.IsCompletedOrFinished()) {
                     using (this.LockDone.Lock.EnterScope()) {
-                        this.ListTarget = this.ListTarget.Remove(target);
+                        this.ListOutgoingConnection = this.ListOutgoingConnection.Remove(target);
                         continue;
                     }
                 }
@@ -56,7 +56,7 @@ public class AKBFlussProcessSource<TValue>
             if (processMode.IsCompletedOrFinished()) {
                 return;
             }
-            
+
             {
                 await this.ProcessErrorAsyncAlreadyLocked(error, executionContext, cancellation).ConfigureAwait(false);
             }
@@ -65,12 +65,12 @@ public class AKBFlussProcessSource<TValue>
 
     /// <inheritdoc/>
     public async Task ProcessErrorAsyncAlreadyLocked(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        var listTarget = this.ListTarget;
+        var listTarget = this.ListOutgoingConnection;
         foreach (var target in listTarget) {
             if (target is IAKBFlussProcess process) {
-                if (process.GetIsDone()) {
+                if (process.ProcessMode.IsCompletedOrFinished()) {
                     using (this.LockDone.Lock.EnterScope()) {
-                        this.ListTarget = this.ListTarget.Remove(target);
+                        this.ListOutgoingConnection = this.ListOutgoingConnection.Remove(target);
                         continue;
                     }
                 }
@@ -82,28 +82,24 @@ public class AKBFlussProcessSource<TValue>
     /// <inheritdoc/>
     public async Task ProcessDoneAsync(AKBExecutionContext executionContext, CancellationToken cancellation) {
         Task taskCompleting;
-        using (var lockScope=this.LockDone.EnterLockScope(out _)) {
+        using (var lockScope = this.LockDone.EnterLockScope(out _)) {
             taskCompleting = this.LockDone.EnableCompleting();
             if (lockScope.NeedsProcessDone()) {
                 lockScope.SetProcessDoneTask(
-                    ()=> this.ProcessDoneAsyncAlreadyLocked(executionContext, cancellation));
-                return;
+                    () => this.ProcessDoneAsyncAlreadyLocked(executionContext, cancellation));
             }
         }
         await taskCompleting.ConfigureAwait(false);
-        using (this.LockDone.EnterLockScope(out var _)) {
-            await this.ProcessDoneAsyncAlreadyLocked(executionContext, cancellation).ConfigureAwait(false);
-        }
     }
 
     /// <inheritdoc/>
     public async Task ProcessDoneAsyncAlreadyLocked(AKBExecutionContext executionContext, CancellationToken cancellation) {
-        var listTarget = this.ListTarget;
+        var listTarget = this.ListOutgoingConnection;
         foreach (var target in listTarget) {
             if (target is IAKBFlussProcess process) {
-                if (process.GetIsDone()) {
+                if (process.ProcessMode.IsCompletedOrFinished()) {
                     using (this.LockDone.Lock.EnterScope()) {
-                        this.ListTarget = this.ListTarget.Remove(target);
+                        this.ListOutgoingConnection = this.ListOutgoingConnection.Remove(target);
                         continue;
                     }
                 }
@@ -115,19 +111,19 @@ public class AKBFlussProcessSource<TValue>
 
     /// <inheritdoc/>
     public async Task ProcessFinishAsync(CancellationToken cancellation) {
-        using (this.LockDone.EnterLockScope(out var isDone)) {
+        using (this.LockDone.EnterLockScope(out _)) {
             await this.ProcessFinishAsyncAlreadyLocked(cancellation).ConfigureAwait(false);
         }
     }
 
     /// <inheritdoc/>
     public async Task ProcessFinishAsyncAlreadyLocked(CancellationToken cancellation) {
-        var listTarget = this.ListTarget;
+        var listTarget = this.ListOutgoingConnection;
         foreach (var target in listTarget) {
             if (target is IAKBFlussProcess process) {
-                if (process.GetIsDone()) {
+                if (process.ProcessMode.IsCompletedOrFinished()) {
                     using (this.LockDone.Lock.EnterScope()) {
-                        this.ListTarget = this.ListTarget.Remove(target);
+                        this.ListOutgoingConnection = this.ListOutgoingConnection.Remove(target);
                         continue;
                     }
                 }
@@ -139,7 +135,7 @@ public class AKBFlussProcessSource<TValue>
     public IAKBFlussConnection<TValue> Connect(IAKBFlussProcess<TValue> next) {
         using (this.LockDone.Lock.EnterScope()) {
             AKBFlussConnection<TValue> result = new(this, next);
-            this.ListTarget = this.ListTarget.Add(result);
+            this.ListOutgoingConnection = this.ListOutgoingConnection.Add(result);
             if (next is IAKBFlussProcessTarget { } processTarget) {
                 processTarget.AddIncomingConnection(result);
             }
@@ -147,5 +143,18 @@ public class AKBFlussProcessSource<TValue>
         }
     }
 
-    public bool HasOutgoingConnection() => false == this.ListTarget.IsEmpty;
+    public bool HasOutgoingConnection() {
+        if (this.ListOutgoingConnection.IsEmpty) {
+            return false;
+        }
+        {
+            foreach (var connection in this.ListOutgoingConnection) {
+                if (connection.ProcessMode.IsCompletedOrFinished()) {
+                    continue;
+                }
+                return true;
+            }
+            return false;
+        }
+    }
 }

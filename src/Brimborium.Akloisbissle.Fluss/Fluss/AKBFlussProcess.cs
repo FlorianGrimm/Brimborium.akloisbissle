@@ -17,7 +17,6 @@ public class AKBFlussProcess
 
     public string Name { get; }
 
-    public bool GetIsDone() => this.LockDone.ProcessMode == AKBFlussProcessMode.Completed;
 
     public AKBFlussProcessMode ProcessMode => this.LockDone.ProcessMode;
 }
@@ -40,7 +39,7 @@ public abstract class AKBFlussProcess<TValue>
         } else {
             var listIncomingConnection = this._ListIncomingConnection;
             foreach (var item in listIncomingConnection) {
-                if (item.GetIsDone()) {
+                if (item.ProcessMode.IsCompletedOrFinished()) {
                     using (this.LockDone.Lock.EnterScope()) {
                         this._ListIncomingConnection = this._ListIncomingConnection.Remove(item);
                     }
@@ -68,11 +67,7 @@ public abstract class AKBFlussProcess<TValue>
         using (this.LockDone.EnterLockScope(out var processMode)) {
             if (processMode == AKBFlussProcessMode.Completed) { throw new AKBAlreadyDoneException(); }
 
-            if (this.HasIncomingConnection()) {
-                // skip
-            } else {
-                await this.HandleProcessValueAsync(value, executionContext, cancellation).ConfigureAwait(false);
-            }
+            await this.HandleProcessValueAsync(value, executionContext, cancellation).ConfigureAwait(false);
         }
     }
 

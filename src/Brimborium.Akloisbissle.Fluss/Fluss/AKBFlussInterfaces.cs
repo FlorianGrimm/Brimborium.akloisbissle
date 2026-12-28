@@ -10,12 +10,6 @@ public interface IAKBFlussProcess {
     string Name { get; }
 
     /// <summary>
-    /// Get IsDone.
-    /// </summary>
-    /// <returns>true - this is done</returns>
-    bool GetIsDone();
-
-    /// <summary>
     /// Get the mode.
     /// </summary>
     AKBFlussProcessMode ProcessMode { get; }

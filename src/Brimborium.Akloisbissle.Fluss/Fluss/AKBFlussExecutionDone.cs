@@ -140,8 +140,8 @@ public sealed class AKBFlussExecutionDone : IDisposable {
                     result = this._WaitforDoneTask = this.WaitforDoneAsync();
                 }
                 if (this._ProcessMode == AKBFlussProcessMode.Running) {
+                    this._ProcessMode = AKBFlussProcessMode.Completing;
                     if (this._ExecutionCount <= 0) {
-                        this._ProcessMode = AKBFlussProcessMode.Completing;
                         this._DoneTCS.TrySetResult();
                     }
                 }
@@ -184,11 +184,13 @@ public sealed class AKBFlussExecutionDone : IDisposable {
         }
     }
 
-    internal bool NeedsProcessDone() => this._FnProcessDoneTask is null;
+    internal bool NeedsProcessDone() => this._FnProcessDoneTask is null && this._ProcessDoneTask is null;
 
     internal void SetProcessDoneTask(Func<Task> fnProcessDoneAsync) {
-        using (this.Lock.EnterScope()) { 
-            this._FnProcessDoneTask = fnProcessDoneAsync;
+        using (this.Lock.EnterScope()) {
+            if (this._FnProcessDoneTask is null && this._ProcessDoneTask is null) { 
+                this._FnProcessDoneTask = fnProcessDoneAsync;
+            }
         }
     }
 

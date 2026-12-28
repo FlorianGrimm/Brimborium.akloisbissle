@@ -27,8 +27,6 @@ public sealed class AKBFlussConnection<TValue>
 
     public IAKBFlussProcess GetTarget() => this._Target;
 
-    public bool GetIsDone() => this._ProcessMode == AKBFlussProcessMode.Completed;
-
     public AKBFlussProcessMode ProcessMode => this._ProcessMode;
 
     public Task ProcessValueAsync(TValue value, AKBExecutionContext executionContext, CancellationToken cancellation) {
