@@ -3,39 +3,38 @@
 public class AKBFlussPlugConnectTests {
 
 
-#if false
     [Test]
     public async Task AKBFlussPlugDone1to1() {
         AKBLoggerToList loggerToList = new();
         AKBExecutionContext executionContext = new(akbLogger: loggerToList, contextId: default);
         AKBBlockLogger blockLogger = new();
-        AKBFlussPlug<int> a = new(nameof(a), blockLogger, AKBFlussPlugOptions.Cpu);
-        AKBFlussPlug<int> b = new(nameof(b), blockLogger, AKBFlussPlugOptions.Cpu);
+        AKBFlussPlug<int> a = new(nameof(a), blockLogger, default, default, default, default);
+        AKBFlussPlug<int> b = new(nameof(b), blockLogger, default, default, default, default);
+        
+        var connectionAB = a.Next.Connect(b);
 
-        var connectionAB = a.Connect(b);
+        await Assert.That(a.HasIncomingConnection()).IsFalse();
+        await Assert.That(a.Next.HasOutgoingConnection()).IsTrue();
+        await Assert.That(b.HasIncomingConnection()).IsTrue();
+        await Assert.That(b.Next.HasOutgoingConnection()).IsFalse();
+        await Assert.That(connectionAB.GetIsDone()).IsFalse();
 
-        await Assert.That(a.HasSourceConnection()).IsFalse();
-        await Assert.That(a.HasTargetConnection()).IsTrue();
-        await Assert.That(b.HasSourceConnection()).IsTrue();
-        await Assert.That(b.HasTargetConnection()).IsFalse();
-        await Assert.That(connectionAB.IsDone).IsFalse();
+        await a.ProcessDoneAsync(executionContext, CancellationToken.None).ConfigureAwait(false);
 
-        await a.NextDoneAsync(false, executionContext, CancellationToken.None).ConfigureAwait(false);
-
-        await Assert.That(a.HasSourceConnection()).IsFalse();
-        await Assert.That(a.HasTargetConnection()).IsFalse();
-        await Assert.That(b.HasSourceConnection()).IsFalse();
-        await Assert.That(b.HasTargetConnection()).IsFalse();
-        await Assert.That(connectionAB.IsDone).IsTrue();
+        await Assert.That(a.HasIncomingConnection()).IsFalse();
+        await Assert.That(a.Next.HasOutgoingConnection()).IsFalse();
+        await Assert.That(b.HasIncomingConnection()).IsFalse();
+        await Assert.That(b.Next.HasOutgoingConnection()).IsFalse();
+        await Assert.That(connectionAB.GetIsDone()).IsTrue();
 
 
-        await a.NextDoneAsync(false, executionContext, CancellationToken.None).ConfigureAwait(false);
+        await a.ProcessDoneAsync(executionContext, CancellationToken.None).ConfigureAwait(false);
 
-        await Assert.That(a.HasSourceConnection()).IsFalse();
-        await Assert.That(a.HasTargetConnection()).IsFalse();
-        await Assert.That(b.HasSourceConnection()).IsFalse();
-        await Assert.That(b.HasTargetConnection()).IsFalse();
-        await Assert.That(connectionAB.IsDone).IsTrue();
+        await Assert.That(a.HasIncomingConnection()).IsFalse();
+        await Assert.That(a.Next.HasOutgoingConnection()).IsFalse();
+        await Assert.That(b.HasIncomingConnection()).IsFalse();
+        await Assert.That(b.Next.HasOutgoingConnection()).IsFalse();
+        await Assert.That(connectionAB.GetIsDone()).IsTrue();
     }
 
     [Test]
@@ -43,45 +42,45 @@ public class AKBFlussPlugConnectTests {
         AKBLoggerToList loggerToList = new();
         AKBExecutionContext executionContext = new(akbLogger: loggerToList, contextId: default);
         AKBBlockLogger blockLogger = new();
-        AKBFlussPlug<int> a1 = new(nameof(a1), blockLogger, AKBFlussPlugOptions.Cpu);
-        AKBFlussPlug<int> a2 = new(nameof(a2), blockLogger, AKBFlussPlugOptions.Cpu);
-        AKBFlussPlug<int> b = new(nameof(b), blockLogger, AKBFlussPlugOptions.Cpu);
+        AKBFlussPlug<int> a1 = new(nameof(a1), blockLogger, default, default, default, default);
+        AKBFlussPlug<int> a2 = new(nameof(a2), blockLogger, default, default, default, default);
+        AKBFlussPlug<int> b = new(nameof(b), blockLogger, default, default, default, default);
 
-        var connectiona1b = a1.Connect(b);
-        var connectiona2b = a2.Connect(b);
+        var connectiona1b = a1.Next.Connect(b);
+        var connectiona2b = a2.Next.Connect(b);
 
-        await Assert.That(a1.HasSourceConnection()).IsFalse();
-        await Assert.That(a1.HasTargetConnection()).IsTrue();
-        await Assert.That(a2.HasSourceConnection()).IsFalse();
-        await Assert.That(a2.HasTargetConnection()).IsTrue();
-        await Assert.That(b.HasSourceConnection()).IsTrue();
-        await Assert.That(b.HasTargetConnection()).IsFalse();
-        await Assert.That(connectiona1b.IsDone).IsFalse();
-        await Assert.That(connectiona2b.IsDone).IsFalse();
+        await Assert.That(a1.HasIncomingConnection()).IsFalse();
+        await Assert.That(a1.Next.HasOutgoingConnection()).IsTrue();
+        await Assert.That(a2.HasIncomingConnection()).IsFalse();
+        await Assert.That(a2.Next.HasOutgoingConnection()).IsTrue();
+        await Assert.That(b.HasIncomingConnection()).IsTrue();
+        await Assert.That(b.Next.HasOutgoingConnection()).IsFalse();
+        await Assert.That(connectiona1b.GetIsDone()).IsFalse();
+        await Assert.That(connectiona2b.GetIsDone()).IsFalse();
 
-        await a1.NextDoneAsync(false, executionContext, CancellationToken.None).ConfigureAwait(false);
-        await Assert.That(a1.IsDone).IsTrue();
-        await Assert.That(a1.HasSourceConnection()).IsFalse();
-        await Assert.That(a1.HasTargetConnection()).IsFalse();
-        await Assert.That(a2.IsDone).IsFalse();
-        await Assert.That(a2.HasSourceConnection()).IsFalse();
-        await Assert.That(a2.HasTargetConnection()).IsTrue();
-        await Assert.That(b.IsDone).IsFalse();
-        await Assert.That(b.HasSourceConnection()).IsTrue();
-        await Assert.That(b.HasTargetConnection()).IsFalse();
-        await Assert.That(connectiona1b.IsDone).IsTrue();
-        await Assert.That(connectiona2b.IsDone).IsFalse();
+        await a1.ProcessDoneAsync(executionContext, CancellationToken.None).ConfigureAwait(false);
+        await Assert.That(a1.GetIsDone()).IsTrue();
+        await Assert.That(a1.HasIncomingConnection()).IsFalse();
+        await Assert.That(a1.Next.HasOutgoingConnection()).IsFalse();
+        await Assert.That(a2.GetIsDone()).IsFalse();
+        await Assert.That(a2.HasIncomingConnection()).IsFalse();
+        await Assert.That(a2.Next.HasOutgoingConnection()).IsTrue();
+        await Assert.That(b.GetIsDone()).IsFalse();
+        await Assert.That(b.HasIncomingConnection()).IsTrue();
+        await Assert.That(b.Next.HasOutgoingConnection()).IsFalse();
+        await Assert.That(connectiona1b.GetIsDone()).IsTrue();
+        await Assert.That(connectiona2b.GetIsDone()).IsFalse();
 
-        await a2.NextDoneAsync(false, executionContext, CancellationToken.None).ConfigureAwait(false);
+        await a2.ProcessDoneAsync(executionContext, CancellationToken.None).ConfigureAwait(false);
 
-        await Assert.That(a1.HasSourceConnection()).IsFalse();
-        await Assert.That(a1.HasTargetConnection()).IsFalse();
-        await Assert.That(a2.HasSourceConnection()).IsFalse();
-        await Assert.That(a2.HasTargetConnection()).IsFalse();
-        await Assert.That(b.HasSourceConnection()).IsFalse();
-        await Assert.That(b.HasTargetConnection()).IsFalse();
-        await Assert.That(connectiona1b.IsDone).IsTrue();
-        await Assert.That(connectiona2b.IsDone).IsTrue();
+        await Assert.That(a1.HasIncomingConnection()).IsFalse();
+        await Assert.That(a1.Next.HasOutgoingConnection()).IsFalse();
+        await Assert.That(a2.HasIncomingConnection()).IsFalse();
+        await Assert.That(a2.Next.HasOutgoingConnection()).IsFalse();
+        await Assert.That(b.HasIncomingConnection()).IsFalse();
+        await Assert.That(b.Next.HasOutgoingConnection()).IsFalse();
+        await Assert.That(connectiona1b.GetIsDone()).IsTrue();
+        await Assert.That(connectiona2b.GetIsDone()).IsTrue();
     }
     [Test]
     public async Task AKBFlussPlugDone1to2to1() {
@@ -91,30 +90,29 @@ public class AKBFlussPlugConnectTests {
         AKBExecutionContext executionContext = new(akbLogger: loggerToList, contextId: default);
         AKBBlockLogger blockLogger = new();
 
-        AKBFlussPlug<int> a = new(nameof(a), blockLogger, AKBFlussPlugOptions.Cpu); a.DisposeWith(disposables);
-        AKBFlussPlug<int> b1 = new(nameof(b1), blockLogger, AKBFlussPlugOptions.Cpu); b1.DisposeWith(disposables);
-        AKBFlussPlug<int> b2 = new(nameof(b2), blockLogger, AKBFlussPlugOptions.Cpu); b2.DisposeWith(disposables);
-        AKBFlussPlug<int> c = new(nameof(c), blockLogger, AKBFlussPlugOptions.Cpu); c.DisposeWith(disposables);
-        AKBFlussResultList<int> d = new(default, nameof(d), blockLogger, AKBFlussPlugOptions.Cpu); d.DisposeWith(disposables);
+        AKBFlussPlug<int> a = new(nameof(a), blockLogger,default, default, default, default); // a.DisposeWith(disposables);
+        AKBFlussPlug<int> b1 = new(nameof(b1), blockLogger, default, default, default, default); // b1.DisposeWith(disposables);
+        AKBFlussPlug<int> b2 = new(nameof(b2), blockLogger, default, default, default, default); // b2.DisposeWith(disposables);
+        AKBFlussPlug<int> c = new(nameof(c), blockLogger, default, default, default, default); // c.DisposeWith(disposables);
+        AKBFlussResultList<int> d = new(default, nameof(d), blockLogger); // d.DisposeWith(disposables);
 
-        var connectionab1 = a.Connect(b1);
-        var connectionab2 = a.Connect(b2);
-        var connectionb1c = b1.Connect(c);
-        var connectionb2c = b2.Connect(c);
-        var connectioncd = c.Connect(d);
+        var connectionab1 = a.Next.Connect(b1);
+        var connectionab2 = a.Next.Connect(b2);
+        var connectionb1c = b1.Next.Connect(c);
+        var connectionb2c = b2.Next.Connect(c);
+        var connectioncd = c.Next.Connect(d);
 
-        await a.NextValueAsync(1, executionContext, CancellationToken.None).ConfigureAwait(false);
-        await a.NextValueAsync(41, executionContext, CancellationToken.None).ConfigureAwait(false);
-        await a.NextDoneAsync(false, executionContext, CancellationToken.None).ConfigureAwait(false);
+        await a.ProcessValueAsync(1, executionContext, CancellationToken.None).ConfigureAwait(false);
+        await a.ProcessValueAsync(41, executionContext, CancellationToken.None).ConfigureAwait(false);
+        await a.ProcessDoneAsync(executionContext, CancellationToken.None).ConfigureAwait(false);
 
-        await Assert.That(a.IsDone).IsTrue();
-        await Assert.That(b1.IsDone).IsTrue();
-        await Assert.That(b2.IsDone).IsTrue();
-        await Assert.That(c.IsDone).IsTrue();
-        await Assert.That(d.IsDone).IsTrue();
+        await Assert.That(a.GetIsDone()).IsTrue();
+        await Assert.That(b1.GetIsDone()).IsTrue();
+        await Assert.That(b2.GetIsDone()).IsTrue();
+        await Assert.That(c.GetIsDone()).IsTrue();
+        await Assert.That(d.GetIsDone()).IsTrue();
 
         await Assert.That(d.GetValue()).IsEquivalentTo([1, 41]);
     }
 
-#endif
 }

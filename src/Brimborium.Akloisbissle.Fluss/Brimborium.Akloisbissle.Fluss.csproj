@@ -8,30 +8,20 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Fluss\AKBConnection.cs" />
-    <Compile Remove="Fluss\AKBConnectionSource.cs" />
     <Compile Remove="Fluss\AKBFlussBlock.cs" />
     <Compile Remove="Fluss\AKBFlussIf.cs" />
-    <Compile Remove="Fluss\AKBFlussPlug.cs" />
     <Compile Remove="Fluss\AKBFlussPlugBase.cs" />
-    <Compile Remove="Fluss\AKBFlussResultFirst.cs" />
     <Compile Remove="Fluss\AKBFlussResultLast.cs" />
-    <Compile Remove="Fluss\AKBFlussResultList.cs" />
     <Compile Remove="Fluss\AKBInterfaces.cs" />
     <Compile Remove="Fluss\AKBSink.cs" />
     <Compile Remove="Fluss\AKBSourceOptions.cs" />
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Fluss\AKBConnection.cs" />
-    <None Include="Fluss\AKBConnectionSource.cs" />
     <None Include="Fluss\AKBFlussBlock.cs" />
     <None Include="Fluss\AKBFlussIf.cs" />
-    <None Include="Fluss\AKBFlussPlug.cs" />
     <None Include="Fluss\AKBFlussPlugBase.cs" />
-    <None Include="Fluss\AKBFlussResultFirst.cs" />
     <None Include="Fluss\AKBFlussResultLast.cs" />
-    <None Include="Fluss\AKBFlussResultList.cs" />
     <None Include="Fluss\AKBInterfaces.cs" />
     <None Include="Fluss\AKBSink.cs" />
     <None Include="Fluss\AKBSourceOptions.cs" />

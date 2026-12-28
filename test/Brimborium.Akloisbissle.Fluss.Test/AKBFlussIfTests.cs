@@ -34,24 +34,11 @@ public class AKBFlussIfTests {
         await Assert.That(caseTrue.HasTargetConnection()).IsFalse();
         await Assert.That(caseFalse.HasSourceConnection()).IsTrue();
         await Assert.That(caseFalse.HasTargetConnection()).IsFalse();
-        await Assert.That(connectioninput.IsDone).IsFalse();
-        await Assert.That(connectiontrue.IsDone).IsFalse();
-        await Assert.That(connectionfalse.IsDone).IsFalse();
+        await Assert.That(connectioninput.GetIsDone()).IsFalse();
+        await Assert.That(connectiontrue.GetIsDone()).IsFalse();
+        await Assert.That(connectionfalse.GetIsDone()).IsFalse();
 
-        await input.NextDoneAsync(false, executionContext, CancellationToken.None).ConfigureAwait(false);
-
-        await Assert.That(input.HasSourceConnection()).IsFalse();
-        await Assert.That(input.HasTargetConnection()).IsFalse();
-        await Assert.That(caseTrue.HasSourceConnection()).IsFalse();
-        await Assert.That(caseTrue.HasTargetConnection()).IsFalse();
-        await Assert.That(caseFalse.HasSourceConnection()).IsFalse();
-        await Assert.That(caseFalse.HasTargetConnection()).IsFalse();
-        await Assert.That(connectioninput.IsDone).IsTrue();
-        await Assert.That(connectiontrue.IsDone).IsTrue();
-        await Assert.That(connectionfalse.IsDone).IsTrue();
-
-
-        await input.NextDoneAsync(false, executionContext, CancellationToken.None).ConfigureAwait(false);
+        await input.ProcessDoneAsync(executionContext, CancellationToken.None).ConfigureAwait(false);
 
         await Assert.That(input.HasSourceConnection()).IsFalse();
         await Assert.That(input.HasTargetConnection()).IsFalse();
@@ -59,9 +46,22 @@ public class AKBFlussIfTests {
         await Assert.That(caseTrue.HasTargetConnection()).IsFalse();
         await Assert.That(caseFalse.HasSourceConnection()).IsFalse();
         await Assert.That(caseFalse.HasTargetConnection()).IsFalse();
-        await Assert.That(connectioninput.IsDone).IsTrue();
-        await Assert.That(connectiontrue.IsDone).IsTrue();
-        await Assert.That(connectionfalse.IsDone).IsTrue();
+        await Assert.That(connectioninput.GetIsDone()).IsTrue();
+        await Assert.That(connectiontrue.GetIsDone()).IsTrue();
+        await Assert.That(connectionfalse.GetIsDone()).IsTrue();
+
+
+        await input.ProcessDoneAsync(executionContext, CancellationToken.None).ConfigureAwait(false);
+
+        await Assert.That(input.HasSourceConnection()).IsFalse();
+        await Assert.That(input.HasTargetConnection()).IsFalse();
+        await Assert.That(caseTrue.HasSourceConnection()).IsFalse();
+        await Assert.That(caseTrue.HasTargetConnection()).IsFalse();
+        await Assert.That(caseFalse.HasSourceConnection()).IsFalse();
+        await Assert.That(caseFalse.HasTargetConnection()).IsFalse();
+        await Assert.That(connectioninput.GetIsDone()).IsTrue();
+        await Assert.That(connectiontrue.GetIsDone()).IsTrue();
+        await Assert.That(connectionfalse.GetIsDone()).IsTrue();
     }
 
 #endif

@@ -1,7 +1,10 @@
-﻿namespace Brimborium.Akloisbissle.Fluss;
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace Brimborium.Akloisbissle.Fluss;
 
 public class AKBLoggerToListTests {
     [Test]
+    [RequiresUnreferencedCode("IsEquivalentTo")]
     public async Task LogValueInt() {
         AKBLoggerToList sut = new();
         sut.LogValue(42, "testName", "testContextId");

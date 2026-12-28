@@ -1,205 +1,211 @@
 ﻿namespace Brimborium.Akloisbissle.Fluss;
 
-
 public class AKBFlussProcess
     : IAKBFlussProcess {
-    protected bool IsDone;
-    public AKBFlussProcess(
-        string name
+    protected AKBFlussExecutionDone LockDone;
+    protected AKBBlockLogger BlockLogger;
+
+    protected AKBFlussProcess(
+        string name,
+        AKBBlockLogger blockLogger,
+        AKBFlussExecutionDone? lockDone
         ) {
         this.Name = name;
+        this.BlockLogger = blockLogger;
+        this.LockDone = lockDone ?? new();
     }
+
     public string Name { get; }
 
-    public bool GetIsDone() => this.IsDone;
+    public bool GetIsDone() => this.LockDone.ProcessMode == AKBFlussProcessMode.Completed;
 
+    public AKBFlussProcessMode ProcessMode => this.LockDone.ProcessMode;
 }
 
-public class AKBFlussProcess<TValue>
-    : AKBFlussProcess
-    , IAKBFlussProcess<TValue> {
-    public AKBFlussProcess(
-        string name
-        ) : base(name) {
-    }
-
-    public virtual Task NextValueAsync(TValue value, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        throw new NotImplementedException();
-    }
-
-    public virtual Task NextErrorAsync(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        throw new NotImplementedException();
-    }
-
-    public virtual Task NextDoneAsync(AKBExecutionContext executionContext, CancellationToken cancellation) {
-        throw new NotImplementedException();
-    }
-
-    public virtual Task NextFinishAsync(CancellationToken cancellation) {
-        throw new NotImplementedException();
-    }
-
-}
-
-
-public sealed class AKBFlussPlug<TValue>
+public abstract class AKBFlussProcess<TValue>
     : AKBFlussProcess
     , IAKBFlussProcess<TValue>
-    , IAKBFlussProcessSource<TValue> {
-    private readonly System.Threading.Lock _Lock = new();
-    private AKBFlussProcessSource<TValue>? _ProcessSource;
+    , IAKBFlussProcessTarget {
 
-    public AKBFlussPlug(
-        string name
-        ) : base(name) {
+    private ImmutableArray<IAKBConnection> _ListIncomingConnection = ImmutableArray<IAKBConnection>.Empty;
+    public AKBFlussProcess(
+        string name,
+        AKBBlockLogger blockLogger
+        ) : base(name, blockLogger, default) {
     }
 
-    public  Task NextValueAsync(TValue value, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        throw new NotImplementedException();
+    public bool HasIncomingConnection() {
+        if (this._ListIncomingConnection.IsEmpty) {
+            return false;
+        } else {
+            var listIncomingConnection = this._ListIncomingConnection;
+            foreach (var item in listIncomingConnection) {
+                if (item.GetIsDone()) {
+                    using (this.LockDone.Lock.EnterScope()) {
+                        this._ListIncomingConnection = this._ListIncomingConnection.Remove(item);
+                    }
+                } else {
+                    return true;
+                }
+            }
+            return true;
+        }
     }
 
-    public  Task NextErrorAsync(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        throw new NotImplementedException();
+    public void AddIncomingConnection(IAKBConnection incomingConnection) {
+        using (this.LockDone.Lock.EnterScope()) {
+            this._ListIncomingConnection = this._ListIncomingConnection.Add(incomingConnection);
+        }
     }
 
-    public  Task NextDoneAsync(AKBExecutionContext executionContext, CancellationToken cancellation) {
-        throw new NotImplementedException();
+    public void RemoveIncomingConnection(IAKBConnection incomingConnection) {
+        using (this.LockDone.Lock.EnterScope()) {
+            this._ListIncomingConnection = this._ListIncomingConnection.Remove(incomingConnection);
+        }
     }
 
-    public  Task NextFinishAsync(CancellationToken cancellation) {
-        throw new NotImplementedException();
+    public virtual async Task ProcessValueAsync(TValue value, AKBExecutionContext executionContext, CancellationToken cancellation) {
+        using (this.LockDone.EnterLockScope(out var processMode)) {
+            if (processMode == AKBFlussProcessMode.Completed) { throw new AKBAlreadyDoneException(); }
+
+            if (this.HasIncomingConnection()) {
+                // skip
+            } else {
+                await this.HandleProcessValueAsync(value, executionContext, cancellation).ConfigureAwait(false);
+            }
+        }
     }
 
-    public IAKBFlussConnection<TValue> Connect(IAKBFlussProcess<TValue> next) {
-        var processSource = (this._ProcessSource ??= new());
-        return processSource.Connect(next);
+    public abstract Task HandleProcessValueAsync(TValue value, AKBExecutionContext executionContext, CancellationToken cancellation);
+
+
+    public virtual async Task ProcessErrorAsync(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
+        using (this.LockDone.EnterLockScope(out var processMode)) {
+            if (processMode == AKBFlussProcessMode.Completed) { throw new AKBAlreadyDoneException(); }
+
+            await this.HandleProcessErrorAsync(error, executionContext, cancellation).ConfigureAwait(false);
+        }
     }
 
+    public abstract Task HandleProcessErrorAsync(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation);
+
+    public virtual async Task ProcessDoneAsync(AKBExecutionContext executionContext, CancellationToken cancellation) {
+        Task taskCompleting;
+        using (var lockScope = this.LockDone.EnterLockScope(out _)) {
+            taskCompleting = this.LockDone.EnableCompleting();
+            if (lockScope.NeedsProcessDone()) {
+                lockScope.SetProcessDoneTask(
+                    () => this.HandleProcessDoneAsync(executionContext, cancellation));
+            }
+        }
+        await taskCompleting.ConfigureAwait(false);
+        await this.HandleProcessFinishAsync(cancellation).ConfigureAwait(false);
+    }
+
+    public abstract Task HandleProcessDoneAsync(AKBExecutionContext executionContext, CancellationToken cancellation);
+
+    public virtual async Task ProcessFinishAsync(CancellationToken cancellation) {
+        if (this.LockDone.SetFinished()) {
+            using (this.LockDone) {
+                await this.HandleProcessFinishAsync(cancellation);
+            }
+        }
+    }
+
+    public abstract Task HandleProcessFinishAsync(CancellationToken cancellation);
 }
 
+/// <summary>
+/// /
+/// </summary>
+/// <typeparam name="TIn"></typeparam>
+/// <typeparam name="TOut"></typeparam>
+public abstract class AKBFlussProcess<TIn, TOut>
+    : AKBFlussProcess<TIn> {
+    public readonly AKBFlussProcessSource<TOut> Next;
 
-public class AKBFlussProcessSource<TValue>
-    : IAKBFlussProcessSource<TValue>
-    , IAKBFlussProcess<TValue> {
-    protected readonly System.Threading.Lock Lock = new();
-    protected ImmutableArray<IAKBFlussConnection<TValue>> ListTarget;
-    public AKBFlussProcessSource() {
-        this.ListTarget = ImmutableArray<IAKBFlussConnection<TValue>>.Empty;
+    /// <summary>
+    /// /
+    /// </summary>
+    /// <param name="name"></param>
+    /// <param name="blockLogger"></param>
+    public AKBFlussProcess(
+        string name,
+        AKBBlockLogger blockLogger
+        ) : base(name, blockLogger) {
+        this.Next = new($"{name}.{nameof(Next)}", blockLogger, null);
     }
 
-    public async Task NextValueAsync(TValue value, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        var listTarget = this.ListTarget;
-        foreach (var target in listTarget) {
-            if (target is IAKBFlussProcess process) {
-                if (process.GetIsDone()) {
-                    using (this.Lock.EnterScope()) {
-                        this.ListTarget = this.ListTarget.Remove(target);
-                        continue;
-                    }
-                }
-            }
-            await target.NextValueAsync(value, executionContext, cancellation).ConfigureAwait(false);
-        }
+    public override Task HandleProcessValueAsync(TIn value, AKBExecutionContext executionContext, CancellationToken cancellation) {
+        return Task.CompletedTask;
     }
 
-    public async Task NextErrorAsync(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        var listTarget = this.ListTarget;
-        foreach (var target in listTarget) {
-            if (target is IAKBFlussProcess process) {
-                if (process.GetIsDone()) {
-                    using (this.Lock.EnterScope()) {
-                        this.ListTarget = this.ListTarget.Remove(target);
-                        continue;
-                    }
-                }
-            }
-            await this.NextErrorAsync(error, executionContext, cancellation).ConfigureAwait(false);
-        }
+    public override async Task HandleProcessErrorAsync(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
+        await this.Next.ProcessErrorAsync(error, executionContext, cancellation).ConfigureAwait(false);
     }
 
-    public async Task NextDoneAsync(AKBExecutionContext executionContext, CancellationToken cancellation) {
-        var listTarget = this.ListTarget;
-        foreach (var target in listTarget) {
-            if (target is IAKBFlussProcess process) {
-                if (process.GetIsDone()) {
-                    using (this.Lock.EnterScope()) {
-                        this.ListTarget = this.ListTarget.Remove(target);
-                        continue;
-                    }
-                }
-            }
-            await this.NextDoneAsync(executionContext, cancellation).ConfigureAwait(false);
-        }
+    public override async Task HandleProcessDoneAsync(AKBExecutionContext executionContext, CancellationToken cancellation) {
+        await this.Next.ProcessDoneAsync(executionContext, cancellation).ConfigureAwait(false);
     }
 
-
-    public async Task NextFinishAsync(CancellationToken cancellation) {
-        var listTarget = this.ListTarget;
-        foreach (var target in listTarget) {
-            if (target is IAKBFlussProcess process) {
-                if (process.GetIsDone()) {
-                    using (this.Lock.EnterScope()) {
-                        this.ListTarget = this.ListTarget.Remove(target);
-                        continue;
-                    }
-                }
-            }
-            await this.NextFinishAsync(cancellation).ConfigureAwait(false);
-        }
-    }
-
-    public IAKBFlussConnection<TValue> Connect(IAKBFlussProcess<TValue> next) {
-        using (this.Lock.EnterScope()) {
-            AKBFlussConnection<TValue> result = new(this, next);
-            this.ListTarget = this.ListTarget.Add(result);
-            return result;
-        }
-    }
-}
-public sealed class AKBFlussConnection<TValue>
-    : IAKBFlussConnection<TValue> {
-    private readonly AKBFlussProcessSource<TValue> _Source;
-    private readonly IAKBFlussProcess<TValue> _Target;
-    private bool _IsDone;
-
-    public AKBFlussConnection(
-        AKBFlussProcessSource<TValue> source,
-        IAKBFlussProcess<TValue> target) {
-        this._Source = source;
-        this._Target = target;
-    }
-
-    public IAKBFlussProcess<TValue> GetTarget() => this._Target;
-
-    public bool IsDone => this._IsDone;
-
-    public async Task NextValueAsync(TValue value, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        if (this._IsDone) { return; }
-
-        await this._Target.NextValueAsync(value, executionContext, cancellation).ConfigureAwait(false);
-    }
-
-    public async Task NextErrorAsync(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
-        await this._Target.NextErrorAsync(error, executionContext, cancellation).ConfigureAwait(false);
-    }
-
-    public async Task NextDoneAsync(AKBExecutionContext executionContext, CancellationToken cancellation) {
-        if (this._IsDone) { return; }
-
-        this._IsDone = true;
-        await this._Target.NextDoneAsync(executionContext, cancellation).ConfigureAwait(false);
-    }
-
-    public async Task NextFinishAsync(CancellationToken cancellation) {
-        await this._Target.NextFinishAsync(cancellation).ConfigureAwait(false);
+    public override Task HandleProcessFinishAsync(CancellationToken cancellation) {
+        return Task.CompletedTask;
     }
 }
 
-public sealed record AKBConnection<TSource, TTarget>(
-        IAKBFlussProcess<TSource> Source,
-        IAKBFlussProcess<TTarget> Target)
-    : IAKBConnection<TSource, TTarget> {
-    public IAKBFlussProcess<TSource> GetSource() => this.Source;
+/// <summary>
+/// /
+/// </summary>
+/// <typeparam name="TIn"></typeparam>
+/// <typeparam name="TOut"></typeparam>
+public sealed class AKBFlussProcessFunc<TIn, TOut>
+    : AKBFlussProcess<TIn> {
+    public readonly AKBFlussProcessSource<TOut> Next;
+    private readonly Func<IAKBFlussProcess<TOut>, TIn, AKBExecutionContext, CancellationToken, Task> _OnValue;
+    private readonly Func<IAKBFlussProcess<TOut>, Exception, AKBExecutionContext, CancellationToken, Task>? _OnError;
+    private readonly Func<IAKBFlussProcess<TOut>, AKBExecutionContext, CancellationToken, Task>? _OnDone;
+    private readonly Func<IAKBFlussProcess<TOut>, CancellationToken, Task>? _OnFinish;
 
-    public IAKBFlussProcess<TTarget> GetTarget() => this.Target;
+    public AKBFlussProcessFunc(
+        string name,
+        AKBBlockLogger blockLogger,
+        Func<IAKBFlussProcess<TOut> /*next*/, TIn /*value*/, AKBExecutionContext /*executionContext*/, CancellationToken /*cancellation*/, Task /*async result*/> onValue,
+        Func<IAKBFlussProcess<TOut> /*next*/, Exception /*error*/, AKBExecutionContext /*executionContext*/, CancellationToken /*cancellation*/, Task /*async result*/>? onError,
+        Func<IAKBFlussProcess<TOut> /*next*/, AKBExecutionContext /*executionContext*/, CancellationToken /*cancellation*/, Task /*async result*/>? onDone,
+        Func<IAKBFlussProcess<TOut> /*next*/, CancellationToken /*cancellation*/, Task /*async result*/>? onFinish
+        ) : base(name, blockLogger) {
+        this.Next = new($"{name}.{nameof(Next)}", blockLogger, null);
+        this._OnValue = onValue;
+        this._OnError = onError;
+        this._OnDone = onDone;
+        this._OnFinish = onFinish;
+    }
+
+    public override async Task HandleProcessValueAsync(TIn value, AKBExecutionContext executionContext, CancellationToken cancellation) {
+        await this._OnValue(this.Next, value, executionContext, cancellation).ConfigureAwait(false);
+    }
+
+    public override async Task HandleProcessErrorAsync(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
+        if (this._OnError is { } onNextError) {
+            await onNextError(this.Next, error, executionContext, cancellation).ConfigureAwait(false);
+        } else {
+            await this.Next.ProcessErrorAsync(error, executionContext, cancellation).ConfigureAwait(false);
+        }
+    }
+
+    public override async Task HandleProcessDoneAsync(AKBExecutionContext executionContext, CancellationToken cancellation) {
+        if (this._OnDone is { } onDone) {
+            await onDone(this.Next, executionContext, cancellation).ConfigureAwait(false);
+        } else {
+            await this.Next.ProcessDoneAsync(executionContext, cancellation).ConfigureAwait(false);
+        }
+    }
+
+    public override async Task HandleProcessFinishAsync(CancellationToken cancellation) {
+        if (this._OnFinish is { } onFinish) {
+            await onFinish(this.Next, cancellation).ConfigureAwait(false);
+        }
+    }
 }
+
+

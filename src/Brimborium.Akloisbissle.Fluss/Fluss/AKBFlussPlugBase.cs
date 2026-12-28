@@ -61,7 +61,7 @@ public static class AKBFlussPlugBaseExtension {
 
         public bool HasSourceConnection() {
             while (plugBase.FirstSourceConnection is { } currentConnection) {
-                if (currentConnection.IsDone) {
+                if (currentConnection.GetIsDone()) {
                     plugBase.FirstSourceConnection = currentConnection.NextSourceConnection;
                     continue;
                 } else {
@@ -73,7 +73,7 @@ public static class AKBFlussPlugBaseExtension {
 
         public bool HasTargetConnection() {
             while (plugBase.FirstTargetConnection is { } currentConnection) {
-                if (currentConnection.IsDone) {
+                if (currentConnection.GetIsDone()) {
                     plugBase.FirstTargetConnection = currentConnection.NextTargetConnection;
                     continue;
                 } else {
@@ -86,7 +86,7 @@ public static class AKBFlussPlugBaseExtension {
         public async Task SendNextValueAsync<TOut>(TOut value, AKBExecutionContext executionContext, CancellationToken cancellation) {
             AKBConnection<TOut>? previousConnection = default;
             while (plugBase.FirstTargetConnection is { } currentConnection) {
-                if (currentConnection.IsDone) {
+                if (currentConnection.GetIsDone()) {
                     plugBase.FirstTargetConnection = currentConnection.NextTargetConnection;
                     continue;
                 } else if (currentConnection is AKBConnection<TOut> currentConnectionOut) {
@@ -99,7 +99,7 @@ public static class AKBFlussPlugBaseExtension {
             }
             while (previousConnection is { }
                 && previousConnection.NextTargetConnection is { } currentConnection) {
-                if (currentConnection.IsDone) {
+                if (currentConnection.GetIsDone()) {
                     previousConnection.NextTargetConnection = currentConnection.NextTargetConnection;
                 } else if (currentConnection is AKBConnection<TOut> currentConnectionOut) {
                     await currentConnectionOut.OnNextValueAsync(value, executionContext, cancellation).ConfigureAwait(false);
@@ -113,7 +113,7 @@ public static class AKBFlussPlugBaseExtension {
         public async Task SendNextErrorAsync<TOut>(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
             AKBConnection<TOut>? previousConnection = default;
             while (plugBase.FirstTargetConnection is { } currentConnection) {
-                if (currentConnection.IsDone) {
+                if (currentConnection.GetIsDone()) {
                     plugBase.FirstTargetConnection = currentConnection.NextTargetConnection;
                     continue;
                 } else if (currentConnection is AKBConnection<TOut> currentConnectionOut) {
@@ -126,7 +126,7 @@ public static class AKBFlussPlugBaseExtension {
             }
             while (previousConnection is { }
                 && previousConnection.NextTargetConnection is { } currentConnection) {
-                if (currentConnection.IsDone) {
+                if (currentConnection.GetIsDone()) {
                     previousConnection.NextTargetConnection = currentConnection.NextTargetConnection;
                 } else if (currentConnection is AKBConnection<TOut> currentConnectionOut) {
                     await currentConnectionOut.OnNextErrorAsync(error, executionContext, cancellation).ConfigureAwait(false);
@@ -140,7 +140,7 @@ public static class AKBFlussPlugBaseExtension {
         public async Task SendNextDoneAsync<TOut>(bool force, AKBExecutionContext executionContext, CancellationToken cancellation) {
             AKBConnection<TOut>? previousConnection = default;
             while (plugBase.FirstTargetConnection is { } currentConnection) {
-                if (currentConnection.IsDone) {
+                if (currentConnection.GetIsDone()) {
                     plugBase.FirstTargetConnection = currentConnection.NextTargetConnection;
                     continue;
                 } else if (currentConnection is AKBConnection<TOut> currentConnectionOut) {
@@ -153,7 +153,7 @@ public static class AKBFlussPlugBaseExtension {
             }
             while (previousConnection is { }
                 && previousConnection.NextTargetConnection is { } currentConnection) {
-                if (currentConnection.IsDone) {
+                if (currentConnection.GetIsDone()) {
                     previousConnection.NextTargetConnection = currentConnection.NextTargetConnection;
                 } else if (currentConnection is AKBConnection<TOut> currentConnectionOut) {
                     await currentConnectionOut.OnNextDoneAsync(force, executionContext, cancellation).ConfigureAwait(false);
@@ -264,7 +264,7 @@ public abstract class AKBFlussPlugProcessReceiver<TIn>
     /// <param name="target">The target plug to connect.</param>
     /// <returns>A connection to the target plug.</returns>
     public virtual AKBConnection<TIn> Connect(AKBFlussPlugProcessReceiver<TIn> target) {
-        if (this.IsDone) { throw new AKBAlreadyDoneException(); }
+        if (this.GetIsDone()) { throw new AKBAlreadyDoneException(); }
 
         AKBConnection<TIn> result = new(this, target);
         AKBFlussPlugBaseExtension.HandleConnect(this, target, result);
@@ -307,7 +307,7 @@ public abstract class AKBFlussPlugProcess<TOut>
 
     public virtual async Task NextErrorAsync(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
         if (error is AKBDoneException) {
-            await this.NextDoneAsync(false, executionContext, cancellation).ConfigureAwait(false);
+            await this.ProcessDoneAsync(executionContext, cancellation).ConfigureAwait(false);
             return;
         }
 

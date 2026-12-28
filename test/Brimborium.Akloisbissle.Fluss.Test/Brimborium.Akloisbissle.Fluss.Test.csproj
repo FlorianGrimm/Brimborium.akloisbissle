@@ -8,12 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="AKBFlussBlockConnectTests.cs" />
     <Compile Remove="AKBFlussIfTests.cs" />
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="AKBFlussBlockConnectTests.cs" />
     <None Include="AKBFlussIfTests.cs" />
   </ItemGroup>
 

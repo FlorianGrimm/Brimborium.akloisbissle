@@ -64,7 +64,7 @@ public sealed class AKBOptionalValue<T> {
     private TaskCompletionSource<AKBOptionalValue<T>>? _TCSDone;
 
     public Task<AKBOptionalValue<T>> GetTaskDone() {
-        if (this.IsDone) {
+        if (this.GetIsDone()) {
             if (this._TCSDone is { } tcs) {
                 return tcs.Task;
             } else {
@@ -78,7 +78,7 @@ public sealed class AKBOptionalValue<T> {
     }
 
     public bool HasValue => this._ValueState is 1 or 2;
-    public bool IsDone => this._ValueState is -1 or 2;
+    public bool GetIsDone() => this._ValueState is -1 or 2;
 
     private string GetDebuggerDisplay() {
         return (this._ValueState) switch {
