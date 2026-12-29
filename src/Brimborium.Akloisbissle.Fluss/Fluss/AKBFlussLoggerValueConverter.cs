@@ -8,14 +8,14 @@
 /// <see cref="float"/>, <see cref="double"/>, and <see cref="string"/> values.
 /// Custom converters can be registered with <see cref="Add{T}(Func{T, string})"/>.
 /// </remarks>
-public sealed class AKBLoggerValueConverter {
-    private static AKBLoggerValueConverter? _Instance;
+public sealed class AKBFlussLoggerValueConverter {
+    private static AKBFlussLoggerValueConverter? _Instance;
 
     /// <summary>
     /// Gets the shared converter instance.
     /// </summary>
-    /// <returns>The shared <see cref="AKBLoggerValueConverter"/> instance.</returns>
-    public static AKBLoggerValueConverter GetInstance() => _Instance ??= new AKBLoggerValueConverter();
+    /// <returns>The shared <see cref="AKBFlussLoggerValueConverter"/> instance.</returns>
+    public static AKBFlussLoggerValueConverter GetInstance() => _Instance ??= new AKBFlussLoggerValueConverter();
 
     /// <summary>
     /// Gets the registered value converters keyed by their target <see cref="Type"/>.
@@ -26,7 +26,7 @@ public sealed class AKBLoggerValueConverter {
     /// <summary>
     /// Initializes a new converter instance with the built-in type converters.
     /// </summary>
-    public AKBLoggerValueConverter() {
+    public AKBFlussLoggerValueConverter() {
         this.Add<bool>(static (value) => value ? "true" : "false");
         this.Add<int>(static (value) => value.ToString());
         this.Add<float>(static (value) => value.ToString());

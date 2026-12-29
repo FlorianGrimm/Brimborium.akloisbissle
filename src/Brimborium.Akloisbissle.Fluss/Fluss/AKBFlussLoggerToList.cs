@@ -5,27 +5,27 @@
 /// </summary>
 /// <remarks>Entries are timestamped with the configured time provider and stored in thread-safe chronological
 /// order.</remarks>
-public sealed class AKBLoggerToList : IAKBLogger {
+public sealed class AKBFlussLoggerToList : IAKBFlussLogger {
 
     private readonly System.Threading.Lock _Lock = new();
     private readonly TimeProvider _TimeProvider;
-    private readonly AKBLoggerValueConverter _LoggerValueConverter;
+    private readonly AKBFlussLoggerValueConverter _LoggerValueConverter;
 
     private readonly List<AKBLoggerItem> _Items = new();
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="AKBLoggerToList"/> class with default values.
+    /// Initializes a new instance of the <see cref="AKBFlussLoggerToList"/> class with default values.
     /// </summary>
-    public AKBLoggerToList() : this(default, default) { }
+    public AKBFlussLoggerToList() : this(default, default) { }
 
     /// <summary>
     /// Initializes a new instance of the AKBLoggerToList class.
     /// </summary>
     /// <param name="timeProvider">The time provider used to obtain timestamps.</param>
     /// <param name="loggerValueConverter">The converter used to convert logged values.</param>
-    public AKBLoggerToList(System.TimeProvider? timeProvider, AKBLoggerValueConverter? loggerValueConverter) {
+    public AKBFlussLoggerToList(System.TimeProvider? timeProvider, AKBFlussLoggerValueConverter? loggerValueConverter) {
         this._TimeProvider = timeProvider ?? System.TimeProvider.System;
-        this._LoggerValueConverter = loggerValueConverter ?? AKBLoggerValueConverter.GetInstance();
+        this._LoggerValueConverter = loggerValueConverter ?? AKBFlussLoggerValueConverter.GetInstance();
     }
 
     /// <summary>

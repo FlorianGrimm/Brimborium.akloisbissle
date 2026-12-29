@@ -4,7 +4,7 @@
 public class AKBLoggerToListTests {
     [Test]
     public async Task LogValueInt() {
-        AKBLoggerToList sut = new();
+        AKBFlussLoggerToList sut = new();
         sut.LogValue(42, "testName", "testContextId");
         var act=sut.GetItems();
         var expected = new {

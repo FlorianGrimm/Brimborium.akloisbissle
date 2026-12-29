@@ -1,10 +1,12 @@
-﻿namespace Brimborium.Akloisbissle.Fluss;
+﻿using System.Diagnostics;
 
-public class AKBFlussExecutionDoneTests {
+namespace Brimborium.Akloisbissle.Fluss;
+
+public class AKBFlussExecutionControllingTests {
 
     [Test]
     public async Task SetDoneNoExecution() {
-        AKBFlussExecutionDone done = new();
+        AKBFlussExecutionControlling done = new();
         await Assert.That(done.ExecutionCount).IsEqualTo(0);
         using (var locked = done.EnterLockScope(out var processMode)) {
             await Assert.That(processMode).IsEqualTo(AKBFlussProcessMode.Running);
@@ -30,32 +32,24 @@ public class AKBFlussExecutionDoneTests {
         await taskDone;
     }
 
-#if false
     [Test]
     public async Task SetDoneWithExecution() {
-        AKBFlussExecutionDone done = new();
+        AKBFlussExecutionControlling done = new();
         await Assert.That(done.ExecutionCount).IsEqualTo(0);
 
         Task taskDone;
-        using (var locked = done.EnterLockScope(out var isDone)) {
-            await Assert.That(locked.IsDone).IsFalse();
+        using (var locked = done.EnterLockScope(out var processMode)) {
             await Assert.That(done.ExecutionCount).IsEqualTo(1);
-
-            if (locked.IsDone) {
-                throw new AKBAlreadyDoneException();
-            } else {
-                await Task.CompletedTask;
-                taskDone = done.EnableCompleting();
-            }
+            processMode.ThowIfNotRunning();
+            taskDone = locked.EnableCompleting();
 
             await Assert.That(taskDone.IsCompleted).IsFalse();
         }
         await Assert.That(done.ExecutionCount).IsEqualTo(0);
-        await Assert.That(taskDone.IsCompleted).IsTrue();
+        await taskDone;
 
-        using (var locked = done.EnterLockScope(out var isDone)) {
-            await Assert.That(isDone).IsTrue();
-            await Assert.That(locked.IsDone).IsTrue();
+        using (var locked = done.EnterLockScope(out var processMode)) {
+            await Assert.That(processMode.IsCompletedOrFinished()).IsTrue();
             await Assert.That(done.ExecutionCount).IsEqualTo(0);
         }
 
@@ -66,26 +60,24 @@ public class AKBFlussExecutionDoneTests {
 
     [Test]
     public async Task InitialState() {
-        AKBFlussExecutionDone done = new();
+        AKBFlussExecutionControlling done = new();
 
         await Assert.That(done.ExecutionCount).IsEqualTo(0);
-        await Assert.That(done.IsCompleting).IsFalse();
-        await Assert.That(done.IsCompleted).IsFalse();
+        await Assert.That(done.ProcessMode).IsEqualTo(AKBFlussProcessMode.Running);
     }
 
     [Test]
     public async Task MultipleScopesCountUntilAllDisposed() {
-        AKBFlussExecutionDone done = new();
+        AKBFlussExecutionControlling done = new();
 
         var first = done.EnterLockScope(out var firstIsDone);
         var second = done.EnterLockScope(out var secondIsDone);
 
-        await Assert.That(firstIsDone).IsFalse();
-        await Assert.That(secondIsDone).IsFalse();
+        await Assert.That(done.ProcessMode.IsCompletedOrFinished()).IsFalse();
         await Assert.That(done.ExecutionCount).IsEqualTo(2);
 
-        var taskDone = done.EnableCompleting();
-        await Assert.That(done.IsCompleting).IsTrue();
+        var taskDone = first.EnableCompleting();
+        await Assert.That(done.ProcessMode.IsRunningOrCompleting()).IsTrue();
         await Assert.That(taskDone.IsCompleted).IsFalse();
 
         first.Dispose();
@@ -95,68 +87,65 @@ public class AKBFlussExecutionDoneTests {
         second.Dispose();
         await Assert.That(done.ExecutionCount).IsEqualTo(0);
         await Assert.That(taskDone.IsCompleted).IsTrue();
-        await Assert.That(done.IsCompleted).IsTrue();
+        await Assert.That(done.ProcessMode.IsCompletedOrFinished()).IsTrue();
 
         await taskDone;
     }
 
     [Test]
     public async Task EnableCompletingReturnsSameTask() {
-        AKBFlussExecutionDone done = new();
+        AKBFlussExecutionControlling done = new();
         var scope = done.EnterLockScope(out var isDone);
 
-        await Assert.That(isDone).IsFalse();
+        await Assert.That(isDone).IsEqualTo(AKBFlussProcessMode.Running);
 
-        var first = done.EnableCompleting();
-        var second = done.EnableCompleting();
+        var first = scope.EnableCompleting();
+        var second = scope.EnableCompleting();
 
         await Assert.That(first).IsSameReferenceAs(second);
-        await Assert.That(done.IsCompleting).IsTrue();
 
         scope.Dispose();
 
-        await Assert.That(first.IsCompleted).IsTrue();
         await first;
     }
 
     [Test]
     public async Task SetCompletedNoExecutionFaultsTask() {
-        AKBFlussExecutionDone done = new();
-
-        done.SetCompletedForced();
-
-        await Assert.That(done.IsCompleting).IsTrue();
-        await Assert.That(done.IsCompleted).IsTrue();
-
-        var taskDone = done.EnableCompleting();
+        AKBFlussExecutionControlling sut = new();
+        Task taskDone;
+        using (var lockScope = sut.EnterLockScope(out var firstIsDone)) {
+            sut.SetCompletedForced();
+            taskDone = lockScope.EnableCompleting();
+        }
         await Assert.That(taskDone.IsFaulted).IsTrue();
+        await Assert.That(sut.ProcessMode).IsEqualTo(AKBFlussProcessMode.Completed);
 
         await Assert.ThrowsAsync(typeof(AKBAlreadyDoneException),
             async () => {
                 await taskDone;
             });
-        using (var scope = done.EnterLockScope(out var isDone)) {
-            await Assert.That(isDone).IsTrue();
-            await Assert.That(scope.IsDone).IsTrue();
+        using (var scope = sut.EnterLockScope(out var processMode)) {
+            await Assert.That(processMode.IsCompletedOrFinished()).IsTrue();
         }
     }
 
     [Test]
     public async Task SetCompletedWithActiveScopesFaultsCompletionTask() {
-        AKBFlussExecutionDone done = new();
-        var scope = done.EnterLockScope(out var isDone);
+        AKBFlussExecutionControlling sut = new();
+        Task taskDone;
+        using (var scope = sut.EnterLockScope(out var processMode)) {
+            await Assert.That(processMode.IsCompletedOrFinished()).IsFalse();
+            sut.SetCompletedForced();
 
-        await Assert.That(isDone).IsFalse();
-
-        done.SetCompletedForced();
-        var taskDone = done.EnableCompleting();
-
-        await Assert.That(done.ExecutionCount).IsEqualTo(1);
+            using (var scope2 = sut.EnterLockScope(out _)) {
+                taskDone = scope2.EnableCompleting();
+                await Assert.That(sut.ExecutionCount).IsEqualTo(2);
+            }
+            await Assert.That(sut.ExecutionCount).IsEqualTo(1);
+        }
+        await Assert.That(sut.ExecutionCount).IsEqualTo(0);
         await Assert.That(taskDone.IsCompleted).IsTrue();
         await Assert.That(taskDone.IsFaulted).IsTrue();
-
-        scope.Dispose();
-        await Assert.That(done.ExecutionCount).IsEqualTo(0);
 
         await Assert.ThrowsExactlyAsync<AKBAlreadyDoneException>(
             async () => {
@@ -166,14 +155,14 @@ public class AKBFlussExecutionDoneTests {
 
     [Test]
     public async Task ConcurrentEnableCompletingReturnsSameTaskAndCompletesAfterLastScope() {
-        AKBFlussExecutionDone done = new();
+        AKBFlussExecutionControlling done = new();
         var scopes = Enumerable.Range(0, 20)
-            .Select(_ => done.EnterLockScope(out bool isDone))
+            .Select(index => done.EnterLockScope(out _))
             .ToArray();
-
         var completionTasks = new Task[20];
         Parallel.For(0, completionTasks.Length, i => {
-            completionTasks[i] = done.EnableCompleting();
+            var scope = scopes[i];
+            completionTasks[i] = scope.EnableCompleting();
         });
 
         await Assert.That(done.ExecutionCount).IsEqualTo(20);
@@ -194,55 +183,27 @@ public class AKBFlussExecutionDoneTests {
 
     [Test]
     public async Task TestEnterLockScope1000() {
-        AKBFlussExecutionDone done = new();
-        List<AKBFlussExecutionDone.AKBFlussExecutionDoneDisposable> list = new(1000);
-        for (int i = 0; i < 1000; i++) {
+        const int Count = 1000;
+
+        AKBFlussExecutionControlling done = new();
+
+        List<AKBFlussExecutionControlling.AKBFlussExecutionDoneDisposable> scopes = new(Count);
+        for (int i = 0; i < Count; i++) {
             var d = done.EnterLockScope(out var isDone);
-            list.Add(d);
+            scopes.Add(d);
         }
-        var task = done.EnableCompleting();
-        for (int i = 1000 - 1; 0 <= i; i--) {
-            var d = list[i];
-            d.Dispose();
+
+        Task? taskFirst = default;
+        for (int i = Count - 1; 0 <= i; i--) {
+            var scope = scopes[i];
+            var task = scope.EnableCompleting();
+            if (taskFirst is null) { taskFirst = task; }
+            scope.Dispose();
             await Assert.That(done.ExecutionCount).IsEqualTo(i);
+            await Assert.That(taskFirst).IsSameReferenceAs(task);
         }
-        await task;
-
+        if (taskFirst is { }) {
+            await taskFirst;
+        }
     }
-
-    [Test]
-    public async Task TestEnterLockScope1000MultiThreaded() {
-        AKBFlussExecutionDone done = new();
-        var scopes = new AKBFlussExecutionDone.AKBFlussExecutionDoneDisposable[1000];
-
-        Parallel.For(0, scopes.Length, i => {
-            scopes[i] = done.EnterLockScope(out var isDone);
-            if (isDone) {
-                throw new InvalidOperationException("Execution started after completion tracking began.");
-            }
-        });
-
-        await Assert.That(done.ExecutionCount).IsEqualTo(1000);
-
-        var task = done.EnableCompleting();
-        await Assert.That(task.IsCompleted).IsFalse();
-
-        Parallel.For(0, scopes.Length, i => {
-            scopes[i].Dispose();
-        });
-
-        await Assert.That(done.ExecutionCount).IsEqualTo(0);
-        await Assert.That(task.IsCompleted).IsTrue();
-        await task;
-
-        Parallel.For(0, scopes.Length, i => {
-            var scope = done.EnterLockScope(out var isDone);
-            if (!isDone) {
-                throw new InvalidOperationException("Execution started after completion.");
-            }
-        });
-
-        await Assert.That(done.ExecutionCount).IsEqualTo(0);
-    }
-#endif
 }

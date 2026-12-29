@@ -9,11 +9,9 @@ public sealed class AKBFlussResultFirst<TValue>
         Func<TValue, Task>? onChanged,
         string name,
         AKBBlockLogger blockLogger
-        //AKBFlussPlugOptions options
         ) : base(name, blockLogger) {
         this._OnChanged = onChanged;
     }
-
 
     /// <summary>
     /// Gets the value, if one is available.
@@ -40,6 +38,16 @@ public sealed class AKBFlussResultFirst<TValue>
         }
 
         await this.Next.ProcessValueAsync(value, executionContext, cancellation).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc/>
+    public override async Task HandleProcessErrorAsync(Exception error, AKBExecutionContext executionContext, CancellationToken cancellation) {
+        await this.Next.ProcessErrorAsyncAlreadyLocked(error, executionContext, cancellation).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc/>
+    public override async Task HandleProcessDoneAsync(AKBExecutionContext executionContext, CancellationToken cancellation) {
+        await this.Next.ProcessDoneAsync(executionContext, cancellation).ConfigureAwait(false);
     }
 }
 

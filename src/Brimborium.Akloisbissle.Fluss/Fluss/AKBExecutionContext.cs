@@ -3,12 +3,12 @@
 /// <summary>
 /// Represents the execution context for AKB operations and delegates logging to an optional logger.
 /// </summary>
-public class AKBExecutionContext : IAKBLogger, IDisposable {
-    private readonly IAKBLogger? _AkbLogger;
+public class AKBExecutionContext : IAKBFlussLogger, IDisposable {
+    private readonly IAKBFlussLogger? _AkbLogger;
     private System.Threading.CancellationTokenSource? _ProcessCTS;
 
     public AKBExecutionContext(
-        IAKBLogger? akbLogger,
+        IAKBFlussLogger? akbLogger,
         string? contextId,
         System.Threading.CancellationTokenSource? processCTS
         ) {

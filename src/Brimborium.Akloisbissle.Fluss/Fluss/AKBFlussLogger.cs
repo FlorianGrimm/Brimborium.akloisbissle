@@ -3,7 +3,7 @@
 /// <summary>
 /// Provides methods for reporting values, errors, and completion events from an Akloisbissle execution.
 /// </summary>
-public interface IAKBLogger
+public interface IAKBFlussLogger
 {
     /// <summary>
     /// Records a value associated with a connection point and execution context.
@@ -34,17 +34,17 @@ public interface IAKBLogger
 /// <summary>
 /// Publishes log entries to multiple configured loggers.
 /// </summary>
-public sealed class AKBLoggerPublish : IAKBLogger {
+public sealed class AKBFlussLoggerPublish : IAKBFlussLogger {
     /// <summary>
     /// Gets or sets the loggers used by the application.
     /// </summary>
-    public IAKBLogger[] ListLogger;
+    public IAKBFlussLogger[] ListLogger;
 
     /// <summary>
     /// Initializes a new instance of the AKBLoggerPublish class with the specified loggers.
     /// </summary>
     /// <param name="listLogger">The loggers to publish.</param>
-    public AKBLoggerPublish(IEnumerable<IAKBLogger> listLogger) {
+    public AKBFlussLoggerPublish(IEnumerable<IAKBFlussLogger> listLogger) {
         this.ListLogger = listLogger.ToArray();
     }
 

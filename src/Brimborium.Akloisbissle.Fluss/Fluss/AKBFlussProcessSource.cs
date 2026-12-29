@@ -1,7 +1,7 @@
 ﻿namespace Brimborium.Akloisbissle.Fluss;
 
 /// <summary>
-/// /
+/// AKBFlussProcess with a list of outgoing connections.
 /// </summary>
 /// <typeparam name="TValue">Value</typeparam>
 public class AKBFlussProcessSource<TValue>
@@ -19,7 +19,7 @@ public class AKBFlussProcessSource<TValue>
     public AKBFlussProcessSource(
         string name,
         AKBBlockLogger blockLogger,
-        AKBFlussExecutionDone? lockDone
+        AKBFlussExecutionControlling? lockDone
         ) : base(name, blockLogger, lockDone) {
         this.ListOutgoingConnection = ImmutableArray<IAKBFlussConnection<TValue>>.Empty;
         this.LockDone = lockDone ?? new();

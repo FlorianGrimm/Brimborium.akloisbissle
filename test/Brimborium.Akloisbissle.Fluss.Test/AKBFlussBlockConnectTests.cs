@@ -4,7 +4,7 @@
 public class AKBFlussPlugConnectTests {
     [Test]
     public async Task AKBFlussPlugDone1to1() {
-        AKBLoggerToList loggerToList = new();
+        AKBFlussLoggerToList loggerToList = new();
         using AKBExecutionContext executionContext = new(akbLogger: loggerToList, contextId: default, processCTS: default);
         AKBBlockLogger blockLogger = new();
         AKBFlussPlug<int> a = new(nameof(a), blockLogger, default, default, default, default);
@@ -51,7 +51,7 @@ public class AKBFlussPlugConnectTests {
 
     [Test]
     public async Task AKBFlussPlugDone2to1() {
-        AKBLoggerToList loggerToList = new();
+        AKBFlussLoggerToList loggerToList = new();
         using AKBExecutionContext executionContext = new(akbLogger: loggerToList, contextId: default, processCTS: default);
         AKBBlockLogger blockLogger = new();
         AKBFlussPlug<int> a1 = new(nameof(a1), blockLogger, default, default, default, default);
@@ -98,7 +98,7 @@ public class AKBFlussPlugConnectTests {
     public async Task AKBFlussPlugDone1to2to1() {
         using AKBDisposables disposables = new();
 
-        AKBLoggerToList loggerToList = new();
+        AKBFlussLoggerToList loggerToList = new();
         using AKBExecutionContext executionContext = new(akbLogger: loggerToList, contextId: default, processCTS: default);
         AKBBlockLogger blockLogger = new();
 

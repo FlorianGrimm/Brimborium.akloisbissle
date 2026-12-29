@@ -8,7 +8,7 @@ namespace Brimborium.Akloisbissle.Fluss;
 /// </summary>
 /// <remarks>Synchronizes execution entry, completion state, and completion notifications across concurrent
 /// callers.</remarks>
-public sealed class AKBFlussExecutionDone : IDisposable {
+public sealed class AKBFlussExecutionControlling : IDisposable {
     /// <summary>
     /// Gets the lock used to synchronize access.
     /// </summary>
@@ -52,7 +52,7 @@ public sealed class AKBFlussExecutionDone : IDisposable {
     /// <summary>
     /// Initializes a new execution-state tracker with no active executions.
     /// </summary>
-    public AKBFlussExecutionDone() {
+    public AKBFlussExecutionControlling() {
         this.Lock = new();
         this._DoneTCS = new();
     }
@@ -242,14 +242,14 @@ public sealed class AKBFlussExecutionDone : IDisposable {
 
 
     /// <summary>
-    /// Represents an active execution scope tracked by <see cref="AKBFlussExecutionDone"/>.
+    /// Represents an active execution scope tracked by <see cref="AKBFlussExecutionControlling"/>.
     /// </summary>
     public struct AKBFlussExecutionDoneDisposable : IDisposable {
-        private AKBFlussExecutionDone _Done;
+        private AKBFlussExecutionControlling _Done;
 
         private bool _EnableDispose;
 
-        internal AKBFlussExecutionDoneDisposable(AKBFlussExecutionDone done, bool enableDispose) {
+        internal AKBFlussExecutionDoneDisposable(AKBFlussExecutionControlling done, bool enableDispose) {
             this._Done = done;
             this._EnableDispose = enableDispose;
         }

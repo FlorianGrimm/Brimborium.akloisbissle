@@ -9,22 +9,14 @@
 
   <ItemGroup>
     <Compile Remove="Fluss\AKBFlussBlock.cs" />
-    <Compile Remove="Fluss\AKBFlussIf.cs" />
     <Compile Remove="Fluss\AKBFlussPlugBase.cs" />
-    <Compile Remove="Fluss\AKBFlussResultLast.cs" />
-    <Compile Remove="Fluss\AKBInterfaces.cs" />
-    <Compile Remove="Fluss\AKBSink.cs" />
-    <Compile Remove="Fluss\AKBSourceOptions.cs" />
+    <Compile Remove="Fluss\AKBMaxDegreeOfParallelism.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <None Include="Fluss\AKBFlussBlock.cs" />
-    <None Include="Fluss\AKBFlussIf.cs" />
     <None Include="Fluss\AKBFlussPlugBase.cs" />
-    <None Include="Fluss\AKBFlussResultLast.cs" />
-    <None Include="Fluss\AKBInterfaces.cs" />
-    <None Include="Fluss\AKBSink.cs" />
-    <None Include="Fluss\AKBSourceOptions.cs" />
+    <None Include="Fluss\AKBMaxDegreeOfParallelism.cs" />
   </ItemGroup>
 
   <ItemGroup>

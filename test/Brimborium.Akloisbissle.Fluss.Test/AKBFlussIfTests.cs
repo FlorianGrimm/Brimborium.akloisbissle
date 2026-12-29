@@ -2,68 +2,116 @@
 
 public class AKBFlussIfTests {
 
-#if false
-
     [Test]
-    public async Task AKBFlussIfTrue() {
-        AKBLoggerToList loggerToList = new();
-        AKBExecutionContext executionContext = new(akbLogger: loggerToList, contextId: default);
+    public async Task AKBFlussIfTrueNoValue() {
+        AKBFlussLoggerToList loggerToList = new();
+        AKBExecutionContext executionContext = new(akbLogger: loggerToList, contextId: default, processCTS: default);
         AKBBlockLogger blockLogger = new();
-        AKBFlussPlug<int> input = new(nameof(input), blockLogger, AKBFlussPlugOptions.Cpu);
+        AKBFlussPlug<int> input = new(nameof(input), blockLogger, default, default, default, default);
         AKBFlussIf<int, int> sut = new(
+            nameof(sut), blockLogger,
             static async (value, e, n, c) => {
                 if (value % 2 == 0) {
-                    await n.NextTrue.NextValueAsync(value, e, c).ConfigureAwait(false);
+                    await n.NextTrue.ProcessValueAsync(value, e, c).ConfigureAwait(false);
                 } else {
-                    await n.NextFalse.NextValueAsync(value, e, c).ConfigureAwait(false);
+                    await n.NextFalse.ProcessValueAsync(value, e, c).ConfigureAwait(false);
                 }
             },
             default,
             default,
-        nameof(sut), blockLogger, AKBFlussPlugOptions.Cpu);
-        AKBFlussResultLast<int> caseTrue = new(default, nameof(caseTrue), blockLogger, AKBFlussPlugOptions.Cpu);
-        AKBFlussResultLast<int> caseFalse = new(default, nameof(caseFalse), blockLogger, AKBFlussPlugOptions.Cpu);
+            default
+        );
+        AKBFlussResultLast<int> caseTrue = new(default, nameof(caseTrue), blockLogger);
+        AKBFlussResultLast<int> caseFalse = new(default, nameof(caseFalse), blockLogger);
 
-        var connectioninput = input.Connect(sut);
+        var connectioninput = input.Next.Connect(sut);
         var connectiontrue = sut.NextTrue.Connect(caseTrue);
         var connectionfalse = sut.NextFalse.Connect(caseFalse);
 
-        await Assert.That(input.HasSourceConnection()).IsFalse();
-        await Assert.That(input.HasTargetConnection()).IsTrue();
-        await Assert.That(caseTrue.HasSourceConnection()).IsTrue();
-        await Assert.That(caseTrue.HasTargetConnection()).IsFalse();
-        await Assert.That(caseFalse.HasSourceConnection()).IsTrue();
-        await Assert.That(caseFalse.HasTargetConnection()).IsFalse();
-        await Assert.That(connectioninput.GetIsDone()).IsFalse();
-        await Assert.That(connectiontrue.GetIsDone()).IsFalse();
-        await Assert.That(connectionfalse.GetIsDone()).IsFalse();
+        await Assert.That(input.HasIncomingConnection()).IsFalse();
+        await Assert.That(input.Next.HasOutgoingConnection()).IsTrue();
+        await Assert.That(caseTrue.HasIncomingConnection()).IsTrue();
+        await Assert.That(caseTrue.Next.HasOutgoingConnection()).IsFalse();
+        await Assert.That(caseFalse.HasIncomingConnection()).IsTrue();
+        await Assert.That(caseFalse.Next.HasOutgoingConnection()).IsFalse();
 
         await input.ProcessDoneAsync(executionContext, CancellationToken.None).ConfigureAwait(false);
 
-        await Assert.That(input.HasSourceConnection()).IsFalse();
-        await Assert.That(input.HasTargetConnection()).IsFalse();
-        await Assert.That(caseTrue.HasSourceConnection()).IsFalse();
-        await Assert.That(caseTrue.HasTargetConnection()).IsFalse();
-        await Assert.That(caseFalse.HasSourceConnection()).IsFalse();
-        await Assert.That(caseFalse.HasTargetConnection()).IsFalse();
-        await Assert.That(connectioninput.GetIsDone()).IsTrue();
-        await Assert.That(connectiontrue.GetIsDone()).IsTrue();
-        await Assert.That(connectionfalse.GetIsDone()).IsTrue();
-
-
         await input.ProcessDoneAsync(executionContext, CancellationToken.None).ConfigureAwait(false);
-
-        await Assert.That(input.HasSourceConnection()).IsFalse();
-        await Assert.That(input.HasTargetConnection()).IsFalse();
-        await Assert.That(caseTrue.HasSourceConnection()).IsFalse();
-        await Assert.That(caseTrue.HasTargetConnection()).IsFalse();
-        await Assert.That(caseFalse.HasSourceConnection()).IsFalse();
-        await Assert.That(caseFalse.HasTargetConnection()).IsFalse();
-        await Assert.That(connectioninput.GetIsDone()).IsTrue();
-        await Assert.That(connectiontrue.GetIsDone()).IsTrue();
-        await Assert.That(connectionfalse.GetIsDone()).IsTrue();
+        await Assert.That(caseTrue.TryGetValue(out _)).IsFalse();
+        await Assert.That(caseFalse.TryGetValue(out _)).IsFalse();
     }
 
-#endif
+
+    [Test]
+    public async Task AKBFlussIfTrueValueTrue() {
+        AKBFlussLoggerToList loggerToList = new();
+        AKBExecutionContext executionContext = new(akbLogger: loggerToList, contextId: default, processCTS: default);
+        AKBBlockLogger blockLogger = new();
+        AKBFlussPlug<int> input = new(nameof(input), blockLogger, default, default, default, default);
+        AKBFlussIf<int, int> sut = new(
+            nameof(sut), blockLogger,
+            static async (value, e, n, c) => {
+                if (value % 2 == 0) {
+                    await n.NextTrue.ProcessValueAsync(value, e, c).ConfigureAwait(false);
+                } else {
+                    await n.NextFalse.ProcessValueAsync(value, e, c).ConfigureAwait(false);
+                }
+            },
+            default,
+            default,
+            default
+        );
+        AKBFlussResultLast<int> caseTrue = new(default, nameof(caseTrue), blockLogger);
+        AKBFlussResultLast<int> caseFalse = new(default, nameof(caseFalse), blockLogger);
+
+        input.Next.Connect(sut);
+        sut.NextTrue.Connect(caseTrue);
+        sut.NextFalse.Connect(caseFalse);
+
+        await input.ProcessValueAsync(2, executionContext, CancellationToken.None).ConfigureAwait(false);
+
+        await input.ProcessDoneAsync(executionContext, CancellationToken.None).ConfigureAwait(false);
+
+        await Assert.That(caseTrue.TryGetValue(out var value)).IsTrue();
+        await Assert.That(caseFalse.TryGetValue(out _)).IsFalse();
+        await Assert.That(value).IsEqualTo(2);
+    }
+
+
+    [Test]
+    public async Task AKBFlussIfTrueValueFalse() {
+        AKBFlussLoggerToList loggerToList = new();
+        AKBExecutionContext executionContext = new(akbLogger: loggerToList, contextId: default, processCTS: default);
+        AKBBlockLogger blockLogger = new();
+        AKBFlussPlug<int> input = new(nameof(input), blockLogger, default, default, default, default);
+        AKBFlussIf<int, int> sut = new(
+            nameof(sut), blockLogger,
+            static async (value, e, n, c) => {
+                if (value % 2 == 0) {
+                    await n.NextTrue.ProcessValueAsync(value, e, c).ConfigureAwait(false);
+                } else {
+                    await n.NextFalse.ProcessValueAsync(value, e, c).ConfigureAwait(false);
+                }
+            },
+            default,
+            default,
+            default
+        );
+        AKBFlussResultLast<int> caseTrue = new(default, nameof(caseTrue), blockLogger);
+        AKBFlussResultLast<int> caseFalse = new(default, nameof(caseFalse), blockLogger);
+
+        input.Next.Connect(sut);
+        sut.NextTrue.Connect(caseTrue);
+        sut.NextFalse.Connect(caseFalse);
+
+        await input.ProcessValueAsync(1, executionContext, CancellationToken.None).ConfigureAwait(false);
+
+        await input.ProcessDoneAsync(executionContext, CancellationToken.None).ConfigureAwait(false);
+
+        await Assert.That(caseTrue.TryGetValue(out _)).IsFalse();
+        await Assert.That(caseFalse.TryGetValue(out var value)).IsTrue();
+        await Assert.That(value).IsEqualTo(1);
+    }
 
 }

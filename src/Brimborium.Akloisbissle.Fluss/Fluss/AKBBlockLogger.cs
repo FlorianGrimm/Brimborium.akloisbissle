@@ -3,13 +3,13 @@
 /// <summary>
 /// 
 /// </summary>
-public sealed class AKBBlockLogger : IAKBLogger {
+public sealed class AKBBlockLogger : IAKBFlussLogger {
     public readonly ILogger? MSLogger;
-    private readonly IAKBLogger? _AKBLogger;
+    private readonly IAKBFlussLogger? _AKBLogger;
 
     public AKBBlockLogger(
         ILogger? MSLogger = default,
-        IAKBLogger? AKBLogger = default
+        IAKBFlussLogger? AKBLogger = default
         ) {
         this.MSLogger = MSLogger;
         this._AKBLogger = AKBLogger;
